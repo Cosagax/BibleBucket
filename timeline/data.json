@@ -6692,6 +6692,67 @@
       }
     },
     {
+      "id": "enoch-son-man",
+      "title": "The Son of Man before Bethlehem",
+      "era": "beginnings",
+      "kind": "vision",
+      "summary": "Enoch sees the Head of Days with another figure whose face is human. The angel identifies him as the Son of Man, chosen by the Lord of Spirits, and says he will bring down arrogant rulers and vindicate the righteous. In chapter 48, his name is spoken before the sun and stars. Read this Ethiopian-preserved witness beside Daniel, then hear Jesus use the title for Himself. In this Christian reading, the Son of Man is Jesus—the same divine Lord who comes among us in flesh.",
+      "refs": [
+        {
+          "book": "ENO",
+          "chapter": 46,
+          "verses": ""
+        },
+        {
+          "book": "ENO",
+          "chapter": 48,
+          "verses": ""
+        },
+        {
+          "book": "DAN",
+          "chapter": 7,
+          "verses": "9-14"
+        },
+        {
+          "book": "MRK",
+          "chapter": 14,
+          "verses": "61-62"
+        },
+        {
+          "book": "JHN",
+          "chapter": 1,
+          "verses": "1-18"
+        },
+        {
+          "book": "COL",
+          "chapter": 1,
+          "verses": "15-20"
+        },
+        {
+          "book": "REV",
+          "chapter": 1,
+          "verses": "12-18"
+        }
+      ],
+      "places": [],
+      "related": [
+        "enoch",
+        "daniel-son-man",
+        "jesus",
+        "john-prologue",
+        "isaiah-glory",
+        "trial-jesus",
+        "rev-patmos",
+        "rev-throne",
+        "rev-lamb"
+      ],
+      "collection": "enoch",
+      "date": "Story order · no assigned BCE dates",
+      "bce": null,
+      "primary": true,
+      "note": "1 Enoch 46 and 48 call this figure the Son of Man and Chosen One; these chapters do not name Jesus of Nazareth. Identifying him with Jesus is the Christian canonical reading traced here through Daniel, the Gospels, and Revelation. Open the passages and judge the connection from their words."
+    },
+    {
       "id": "daniel-exile",
       "title": "Faithfulness in a foreign court",
       "era": "return",
@@ -7494,6 +7555,37 @@
           ]
         }
       ]
+    },
+    {
+      "id": "isaiah-glory",
+      "title": "Isaiah saw His glory",
+      "era": "arrival",
+      "kind": "vision",
+      "summary": "Isaiah’s vision begins with the Lord enthroned in the temple, the whole earth full of His glory. John later quotes Isaiah while explaining why many did not believe in Jesus, then says Isaiah spoke this way because he saw Jesus’ glory. The Gospel itself draws the line: the glory Isaiah saw belongs to the same Lord revealed in Jesus.",
+      "refs": [
+        {
+          "book": "ISA",
+          "chapter": 6,
+          "verses": "1-10"
+        },
+        {
+          "book": "JHN",
+          "chapter": 12,
+          "verses": "37-41"
+        }
+      ],
+      "places": [],
+      "related": [
+        "isaiah",
+        "john-prologue",
+        "jesus",
+        "rev-patmos"
+      ],
+      "collection": "shared",
+      "date": "Birth often placed c. 6–4 BCE · exact chronology debated",
+      "bce": null,
+      "primary": true,
+      "note": "Isaiah 6 names the Lord in its own vision; John 12:41 explicitly applies Isaiah’s words about glory to Jesus. This is a New Testament interpretation of Isaiah, not a replacement of Isaiah’s original scene."
     },
     {
       "id": "annunciation",
@@ -14405,6 +14497,22 @@
         "first-exile",
         "jerusalem-falls",
         "jehoiachin-release"
+      ]
+    },
+    {
+      "id": "son-of-man",
+      "title": "The Son of Man before Bethlehem",
+      "subtitle": "Enoch · Daniel · Jesus · Revelation",
+      "icon": "star",
+      "steps": [
+        "enoch-son-man",
+        "daniel-son-man",
+        "john-prologue",
+        "isaiah-glory",
+        "trial-jesus",
+        "rev-patmos",
+        "rev-throne",
+        "rev-lamb"
       ]
     },
     {

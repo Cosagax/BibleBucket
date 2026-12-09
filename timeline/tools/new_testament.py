@@ -17,11 +17,21 @@ def extend(eras, entries, places, families, trails, refs):
     ]
     eras.extend(dict(zip(('id', 'number', 'title', 'subtitle', 'books', 'dating'), row)) for row in era_rows)
 
-    def add(id, title, era, summary, reference, loc='', links='', kind='story', note='', date='', primary=True):
+    def add(id, title, era, summary, reference, loc='', links='', kind='story', note='', date='', primary=True, collection='shared'):
         entries.append(dict(id=id, title=title, era=era, kind=kind, summary=summary,
                             refs=refs(reference), places=loc.split(), related=links.split(),
-                            collection='shared', date=date or next(e['dating'] for e in eras if e['id'] == era),
+                            collection=collection, date=date or next(e['dating'] for e in eras if e['id'] == era),
                             bce=None, primary=primary, note=note))
+
+    # Put the Ethiopian-preserved Enochic Son of Man vision into direct
+    # conversation with Daniel, the Gospels, and Revelation without claiming
+    # that 1 Enoch itself names Jesus of Nazareth.
+    add('enoch-son-man', 'The Son of Man before Bethlehem', 'beginnings',
+        'Enoch sees the Head of Days with another figure whose face is human. The angel identifies him as the Son of Man, chosen by the Lord of Spirits, and says he will bring down arrogant rulers and vindicate the righteous. In chapter 48, his name is spoken before the sun and stars. Read this Ethiopian-preserved witness beside Daniel, then hear Jesus use the title for Himself. In this Christian reading, the Son of Man is Jesus—the same divine Lord who comes among us in flesh.',
+        'ENO 46;ENO 48;DAN 7:9-14;MRK 14:61-62;JHN 1:1-18;COL 1:15-20;REV 1:12-18',
+        links='enoch daniel-son-man jesus john-prologue isaiah-glory trial-jesus rev-patmos rev-throne rev-lamb',
+        kind='vision', collection='enoch',
+        note='1 Enoch 46 and 48 call this figure the Son of Man and Chosen One; these chapters do not name Jesus of Nazareth. Identifying him with Jesus is the Christian canonical reading traced here through Daniel, the Gospels, and Revelation. Open the passages and judge the connection from their words.')
 
     # Exile is not the end of the promise. These settings can overlap the last
     # original era; retaining that distinction is better than forcing a date.
@@ -92,6 +102,10 @@ def extend(eras, entries, places, families, trails, refs):
     add('john-prologue', 'In the beginning was the Word', 'arrival',
         'John starts before Bethlehem. The Word is with God, the Word is God, and all things come into being through Him. Light shines in darkness; the Word becomes flesh and dwells among us. Read beside Genesis and the tabernacle story, this is an announcement about creation and God’s presence, not merely a new name on a family tree.',
         'JHN 1:1-18;GEN 1:1-5;EXO 40:34-38', links='creation tabernacle jesus rev-new-creation', date='John’s theological opening · the Word before creation and made flesh')
+    add('isaiah-glory', 'Isaiah saw His glory', 'arrival',
+        'Isaiah’s vision begins with the Lord enthroned in the temple, the whole earth full of His glory. John later quotes Isaiah while explaining why many did not believe in Jesus, then says Isaiah spoke this way because he saw Jesus’ glory. The Gospel itself draws the line: the glory Isaiah saw belongs to the same Lord revealed in Jesus.',
+        'ISA 6:1-10;JHN 12:37-41', links='isaiah john-prologue jesus rev-patmos', kind='vision',
+        note='Isaiah 6 names the Lord in its own vision; John 12:41 explicitly applies Isaiah’s words about glory to Jesus. This is a New Testament interpretation of Isaiah, not a replacement of Isaiah’s original scene.')
     add('annunciation', 'Let it be to me according to your word', 'arrival',
         'Gabriel comes to Mary in Nazareth with news of a son, a throne, and a kingdom without end. Mary asks how this can be; the answer points to the Holy Spirit and the power of the Most High. The promise to David is now spoken into the life of a young woman far from a royal palace.',
         'LUK 1:26-38;2SA 7:12-16', 'nazareth', 'mary-jesus covenant-david mary-elizabeth nativity')
@@ -522,6 +536,7 @@ def extend(eras, entries, places, families, trails, refs):
         refs=refs('MAT 1:1-25;LUK 3:23-38')))
 
     new_trails = [
+        ('son-of-man', 'The Son of Man before Bethlehem', 'Enoch · Daniel · Jesus · Revelation', 'star', 'enoch-son-man daniel-son-man john-prologue isaiah-glory trial-jesus rev-patmos rev-throne rev-lamb'),
         ('jesus-story', 'Walk with Jesus', 'From the Word made flesh to the risen Lord', 'star', 'jesus annunciation nativity baptism-jesus disciples-called nazareth-scroll samaritan-woman beatitudes feeding-crowd transfiguration lazarus-raised palm-entry last-supper cross-jesus empty-tomb emmaus peter-restored great-commission'),
         ('last-week', 'Love to the very end', 'The table, the garden, the cross & the empty tomb', 'temple', 'palm-entry bethany-anointing last-supper foot-washing gethsemane peter-denial trial-jesus pilate-jesus cross-jesus burial-jesus empty-tomb mary-risen peter-restored'),
         ('homecoming', 'The road home is not the end', 'Exile, return, expectation & the arrival of Jesus', 'city', 'jehoiachin-release daniel-exile dry-bones cyrus-return second-temple esther-courage nehemiah-walls ezra-word malachi-messenger waiting-messiah jesus'),
