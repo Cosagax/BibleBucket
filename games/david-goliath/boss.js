@@ -1,11 +1,14 @@
 // Combat effects share the game's round clock; none of the effects creates another live stone.
 const spearArt=new Image(), scabbardArt=new Image(), throwingArmArt=new Image();
-const flightTime=2.4, warningTime=1.65;
+const flightTime=2.4;
+const openingThrows=[{start:1,warning:1.9},{start:8,warning:1.2}];
+let throwsReleased=0;
+function windupDuration(){return openingThrows[throwsReleased]?.warning??1.65}
 const davidTarget={x:48,y:328};
-let hearts=3, nextWindup=4, windup=false, spear=null, spin=null, bounce=null, hurtAt=-10, audioContext;
+let hearts=3, nextWindup=openingThrows[0].start, windup=false, spear=null, spin=null, bounce=null, hurtAt=-10, audioContext;
 
 function resetFight(){
-  hearts=3;nextWindup=4;windup=false;spear=spin=bounce=null;hurtAt=-10;
+  throwsReleased=0;hearts=3;nextWindup=openingThrows[0].start;windup=false;spear=spin=bounce=null;hurtAt=-10;
   try {
     const Audio=window.AudioContext||window.webkitAudioContext;
     if(Audio){audioContext??=new Audio();audioContext.resume().catch(()=>{});}
@@ -29,7 +32,7 @@ function spearGrip(g,lift){
     y:g.rise-104+dx*Math.sin(angle)+dy*Math.cos(angle)};
 }
 function drawWeapon(g){
-  const lift=windup?Math.min(1,(t-nextWindup)/1.1):0;
+  const lift=windup?Math.min(1,(t-nextWindup)/(windupDuration()*.68)):0;
   ctx.drawImage(scabbardArt,g.sway-29,g.rise-85,18,48);
   const grip=spearGrip(g,lift);
   if(!spear&&!spin){
@@ -42,10 +45,10 @@ function drawWeapon(g){
 function prepareAttack(g){
   if(!active||spear||spin||t<nextWindup)return;
   if(!windup){windup=true;announce('Goliath draws back his spear!')}
-  if(t<nextWindup+warningTime)return;
+  if(t<nextWindup+windupDuration())return;
   const grip=spearGrip(g,1);
   spear={at:t,x:g.x+grip.x*g.s,y:g.y+grip.y*g.s,length:98*g.s};
-  windup=false;nextWindup=t+9;
+  throwsReleased++;windup=false;nextWindup=openingThrows[throwsReleased]?.start??(t+9);
 }
 function spearPose(time){
   const u=Math.max(0,Math.min(1,(time-spear.at)/flightTime));
@@ -97,5 +100,33 @@ function drawCombat(){
     ctx.fillStyle=i<hearts?'#ff936d':'#655b53';ctx.fillText('♥',x,378);
   }
   if(t-hurtAt<.25){ctx.strokeStyle='#ffd1a3';ctx.beginPath();ctx.arc(48,331,18,0,2*Math.PI);ctx.stroke()}
+  ctx.restore();
+}
+
+const reducedStorm=matchMedia('(prefers-reduced-motion: reduce)');
+const stormStrikes=[
+  {at:.65,x:44,y:12,lean:1}, {at:3.8,x:300,y:3,lean:-1},
+  {at:6.7,x:102,y:0,lean:1}, {at:10.4,x:260,y:4,lean:-1},
+  {at:13.55,x:65,y:9,lean:1}
+];
+function drawOpeningStorm(){
+  if(!active||t>=firstOpening)return;
+  ctx.save();
+  if(reducedStorm.matches){
+    const glow=ctx.createRadialGradient(110,5,0,110,5,82);
+    glow.addColorStop(0,'rgba(192,204,232,.18)');glow.addColorStop(1,'rgba(192,204,232,0)');
+    ctx.globalAlpha=Math.min(1,t,firstOpening-t);ctx.fillStyle=glow;ctx.fillRect(0,0,210,90);
+  }else{
+    for(const strike of stormStrikes){
+      const age=t-strike.at;if(age<0||age>=.85)continue;
+      ctx.translate(strike.x,strike.y);ctx.scale(strike.lean,1);
+      ctx.globalAlpha=Math.min(1,age/.14)*(1-age/.85);
+      ctx.shadowColor='#a7c5ff';ctx.shadowBlur=7;ctx.strokeStyle='#e2eaff';ctx.lineWidth=2.4;
+      ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(14,16);ctx.lineTo(7,22);
+      ctx.lineTo(24,39);ctx.lineTo(18,41);ctx.lineTo(37,61);ctx.stroke();
+      ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(14,16);ctx.lineTo(26,20);ctx.lineTo(35,35);ctx.stroke();
+      break;
+    }
+  }
   ctx.restore();
 }
