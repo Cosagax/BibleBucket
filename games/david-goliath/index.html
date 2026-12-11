@@ -67,9 +67,14 @@ function giant(){
     : Math.max(0,Math.min(1,beat/.4,(2.8-beat)/.4));
   const sway=-5*lowered+1.2*Math.sin(phase);
   const rise=1.3*Math.cos(phase);
+  // Move across the distant field, bend back through the middle, then close on David.
+  const progress=t/60;
+  const turn=Math.sin(2*Math.PI*progress);
+  const x=276-192*progress-60*turn;
+  const y=246+115*progress;
   return {sway,rise,browX:sway-5,browY:rise-121,brim:-3,
     shieldX:sway-12+27*lowered,shieldY:rise-93+48*lowered,
-    x:276-t*.54,y:246+t*.5,s:.92+t*.003};
+    x,y,s:.92+.29*progress};
 }
 function shieldCovers(g,x,y){
   const u=(x-g.shieldX)/shieldWidth+.5, v=(y-g.shieldY)/shieldHeight+.5;
@@ -115,9 +120,9 @@ function figures(g){
   ctx.restore();
 line(44,349,39,364,'#583e30',5);line(52,349,55,362,'#583e30',5);poly('#ded0a7',[43,327],[53,325],[60,350],[36,350]);poly('#526d72',[42,327],[49,327],[55,348],[47,353]);oval(48,320,7,9,'#b18560');poly('#46382f',[40,322],[39,315],[43,310],[51,310],[56,316],[48,315],[44,322]);line(51,331,65,319,'#b78b65',4);line(65,319,73,312,'#5b493a',1.5)}
 function point(v,a){return {x:origin.x+v.vx*a,y:origin.y+v.vy*a+gravity*a*a/2}}
-function end(win){active=false;shot=drag=null;$('aside').hidden=false;$('#title').textContent=win?'The giant falls':'The minute is up';$('#intro').textContent=win?'Your stone struck Goliath’s forehead while his shield was down.':'Watch his shield drop to his hip. Take aim while his head is clear.';$('#go').textContent='Play again';msg.textContent=win?'Forehead hit':'Time expired'}
+function end(win){active=false;shot=drag=null;$('aside').hidden=false;$('#title').textContent=win?'The giant falls':'Goliath reached David';$('#intro').textContent=win?'Your stone struck Goliath’s forehead while his shield was down.':'Goliath crossed the valley and closed to sword’s reach. On your next run, lead his forehead as his shield drops.';$('#go').textContent='Play again';msg.textContent=win?'Forehead hit':'Goliath reached you'}
 function feedback(s){msg.textContent=s;lastFeedback=t;shot=null}
-function frame(now){if(active)t=(now-start)/1000;const left=Math.max(0,60-Math.floor(t));$('#clock').textContent=left===60?'1:00':'0:'+String(left).padStart(2,'0');if(active&&t>=60)end(false);
+function frame(now){if(active)t=Math.min(60,(now-start)/1000);const left=Math.max(0,60-Math.floor(t));$('#clock').textContent=left===60?'1:00':'0:'+String(left).padStart(2,'0');if(active&&t>=60)end(false);
 const r=canvas.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),w=Math.round(r.width*d),h=Math.round(r.height*d);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}ctx.setTransform(w/360,0,0,h/400,0,0);scene();drawCaptain();const g=giant();figures(g);
 if(drag){for(let i=1;i<=34;i++){let p=point(drag,i*(drag.flight||1.36)/34);oval(p.x,p.y,1.8,1.8,'#ffffdd')}}
 if(shot){const a=t-shot.at;for(let i=shot.prev;i<=a+.005&&shot;i+=.005){const p=point(shot,Math.min(i,a)),x=(p.x-g.x)/g.s,y=(p.y-g.y)/g.s;
