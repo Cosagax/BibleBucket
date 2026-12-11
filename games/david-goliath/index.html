@@ -2,16 +2,16 @@
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>David &amp; Goliath · Bible Bucket</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#171d23;color:#fff1d6;font:16px system-ui;display:grid;place-items:center;min-height:100svh}main{width:min(100%,29rem);height:min(100svh,55rem);display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#242b2e}header,footer{padding:10px 18px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #746b52}small{font-size:10px;letter-spacing:.18em;color:#ecd198}h1{font:600 23px Georgia;margin:2px 0}time{font:bold 24px monospace}section{position:relative;overflow:hidden;background:#debf91}canvas{width:100%;height:100%;display:block}aside{position:absolute;inset:0;display:grid;align-content:center;padding:8%;background:#16202780}aside[hidden]{display:none}article{padding:23px;background:#202a2e;color:#fff1d6;border-top:3px solid #eabb70;box-shadow:0 10px 36px #161a2055}h2{font:32px Georgia;margin:7px 0}p{line-height:1.45}button{background:#efd39a;color:#23292c;padding:12px 20px;border:0;border-radius:4px;font-weight:bold}footer{padding-bottom:max(10px,env(safe-area-inset-bottom))}#pad{height:clamp(100px,19svh,155px);border:1px solid #796f59;border-radius:14px;background:radial-gradient(ellipse at 55% 30%,#40484a,#272f32);display:grid;place-content:center;text-align:center;touch-action:none;user-select:none;cursor:grab}#msg{min-height:1.5em;margin:0 0 6px;font-size:14px}#pad b{font:24px Georgia}#pad span{font-size:12px;color:#e0d4bc}canvas{touch-action:none}@media(pointer:fine){canvas{cursor:crosshair}#pad span{font-size:0}#pad span:after{content:"Or hold over a target in the valley and release";font-size:13px}}#pad:active{cursor:grabbing}
-/* Keep the complete portrait in view and softly extend its colors to wider fields. */
-section{--valley:url("./valley-of-elah-storm-study.jpg");isolation:isolate}
-section::before{content:"";position:absolute;inset:-20px;background:center/cover var(--valley);filter:blur(14px) brightness(.82);z-index:-1}
-canvas{background:var(--valley) center/contain no-repeat}
+*{box-sizing:border-box}body{margin:0;background:#171d23;color:#fff1d6;font:16px system-ui;display:grid;place-items:center;min-height:100svh}main{width:min(100%,29rem);height:min(100svh,55rem);display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#242b2e}header,footer{padding:10px 18px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #746b52}small{font-size:10px;letter-spacing:.18em;color:#ecd198}h1{font:600 23px Georgia;margin:2px 0}time{font:bold 24px monospace}section{position:relative;overflow:hidden;background:#debf91}canvas{width:100%;height:100%;display:block}aside{position:absolute;inset:0;display:grid;align-content:center;padding:8%;background:#16202780}aside[hidden]{display:none}article{padding:23px;background:#202a2e;color:#fff1d6;border-top:3px solid #eabb70;box-shadow:0 10px 36px #161a2055}h2{font:32px Georgia;margin:7px 0}p{line-height:1.45}button{background:#efd39a;color:#23292c;padding:12px 20px;border:0;border-radius:4px;font-weight:bold}footer{padding-bottom:max(10px,env(safe-area-inset-bottom))}#msg{min-height:1.4em;margin:0;font-size:14px}
+.hint{margin:2px 0 0;font-size:12px;color:#e0d4bc}
+.mouse-hint{display:none}
+canvas{touch-action:none;user-select:none;background:url("./valley-of-elah-storm-study.jpg") center/cover no-repeat}
+@media(pointer:fine){canvas{cursor:crosshair}.touch-hint{display:none}.mouse-hint{display:inline}}
 </style>
-<main><header><div><small>VALLEY OF ELAH · 1 SAMUEL 17</small><h1>David &amp; Goliath</h1></div><time id="clock">1:00</time></header><section><canvas aria-label="David stands at the lower left. Watch Goliath lower his shield and lean forward."></canvas><aside><article><small>1 SAMUEL 17</small><h2 id="title">Face the giant</h2><p id="intro">You have one minute. Wait for Goliath to lower his shield to his hip. Aim at his exposed forehead while he holds it there. Mouse: hold over a target in the valley, adjust the dotted arc, then release. Touch: pull down and left on the sling pad and lift your thumb.</p><button id="go">Enter the valley</button></article></aside></section><footer><div id="msg" role="status">Five smooth stones from the brook.</div><div id="pad"><b>Sling pad</b><span>Pull back · Aim with the dotted arc · Release</span></div></footer></main>
+<main><header><div><small>VALLEY OF ELAH · 1 SAMUEL 17</small><h1>David &amp; Goliath</h1></div><time id="clock">1:00</time></header><section><canvas aria-label="David stands at the lower left. Watch Goliath lower his shield and lean forward."></canvas><aside><article><small>1 SAMUEL 17</small><h2 id="title">Face the giant</h2><p id="intro">You have one minute. Wait for Goliath to lower his shield to his hip. Aim at his exposed forehead while he holds it there. Mouse: hold over a target in the valley, adjust the dotted arc, then release. Touch: start in the lower third of the valley, pull down and left, then lift your thumb.</p><button id="go">Enter the valley</button></article></aside></section><footer><div id="msg" role="status">Five smooth stones from the brook.</div><p class="hint"><span class="touch-hint">Lower third: pull down and left, then release.</span><span class="mouse-hint">Hold over your target, then release.</span></p></footer></main>
 <script>
 'use strict';
-const $=s=>document.querySelector(s),canvas=$('canvas'),ctx=canvas.getContext('2d'),pad=$('#pad'),msg=$('#msg');
+const $=s=>document.querySelector(s),canvas=$('canvas'),ctx=canvas.getContext('2d'),msg=$('#msg');
 let active=false,start=0,t=0,drag=null,shot=null,lastTaunt=-1,lastFeedback=-10;
 const origin={x:66,y:318},gravity=245;
 function poly(color,...points){ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(...points[0]);for(const point of points.slice(1))ctx.lineTo(...point);ctx.closePath();ctx.fill()}
@@ -48,10 +48,23 @@ async function loadGoliath(){
   }
 }
 loadGoliath();
+const firstOpening=7;
+const captainArt=new Image();
+captainArt.src='../jesus-birth-2/captain-orbs.png';
+function drawCaptain(){
+  const run=t-firstOpening;
+  if(!active||run<0||run>=3||!captainArt.naturalWidth)return;
+  const stride=Math.abs(Math.sin(run*11));
+  const height=28+stride;
+  const width=height*captainArt.naturalWidth/captainArt.naturalHeight;
+  const x=360-(360+width)*run/3;
+  ctx.drawImage(captainArt,x,236-height-3*stride,width,height);
+}
 function giant(){
-  const phase=t*1.55, beat=t%8;
-  // 3.5 seconds guarded, two half-second transitions, and 3.5 seconds fully open.
-  const lowered=Math.max(0,Math.min(1,(beat-3.5)*2,(8-beat)*2));
+  const phase=t*1.55, beat=(t-firstOpening)%7;
+  // Snap closed at the start; after seven seconds, lower for two seconds per cycle.
+  const lowered=t<firstOpening ? Math.max(0,1-t/.24)
+    : Math.max(0,Math.min(1,beat/.4,(2.8-beat)/.4));
   const sway=-5*lowered+1.2*Math.sin(phase);
   const rise=1.3*Math.cos(phase);
   return {sway,rise,browX:sway-5,browY:rise-121,brim:-3,
@@ -105,7 +118,7 @@ function point(v,a){return {x:origin.x+v.vx*a,y:origin.y+v.vy*a+gravity*a*a/2}}
 function end(win){active=false;shot=drag=null;$('aside').hidden=false;$('#title').textContent=win?'The giant falls':'The minute is up';$('#intro').textContent=win?'Your stone struck Goliath’s forehead while his shield was down.':'Watch his shield drop to his hip. Take aim while his head is clear.';$('#go').textContent='Play again';msg.textContent=win?'Forehead hit':'Time expired'}
 function feedback(s){msg.textContent=s;lastFeedback=t;shot=null}
 function frame(now){if(active)t=(now-start)/1000;const left=Math.max(0,60-Math.floor(t));$('#clock').textContent=left===60?'1:00':'0:'+String(left).padStart(2,'0');if(active&&t>=60)end(false);
-const r=canvas.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),w=Math.round(r.width*d),h=Math.round(r.height*d);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}ctx.setTransform(w/360,0,0,h/400,0,0);scene();const g=giant();figures(g);
+const r=canvas.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),w=Math.round(r.width*d),h=Math.round(r.height*d);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}ctx.setTransform(w/360,0,0,h/400,0,0);scene();drawCaptain();const g=giant();figures(g);
 if(drag){for(let i=1;i<=34;i++){let p=point(drag,i*(drag.flight||1.36)/34);oval(p.x,p.y,1.8,1.8,'#ffffdd')}}
 if(shot){const a=t-shot.at;for(let i=shot.prev;i<=a+.005&&shot;i+=.005){const p=point(shot,Math.min(i,a)),x=(p.x-g.x)/g.s,y=(p.y-g.y)/g.s;
 const dx=x-g.browX,dy=y-g.browY,aboveRim=dy-g.brim;
@@ -118,10 +131,7 @@ if(shot){shot.prev=a;const p=point(shot,a);oval(p.x,p.y,4,4,'#353531');oval(p.x-
 if(active&&Math.floor(t/7)!==lastTaunt&&t-lastFeedback>2){lastTaunt=Math.floor(t/7);msg.textContent=['Goliath calls, “Choose a man!”','“Am I a dog?” Goliath jeers.','Goliath calls, “Come to me!”'][lastTaunt%3]}
 requestAnimationFrame(frame)}
 $('#go').onclick=()=>{t=0;start=performance.now();active=true;drag=shot=null;lastTaunt=-1;lastFeedback=-10;$('aside').hidden=true};
-function aim(e){const scale=360/pad.clientWidth;drag.vx=Math.max(-35,Math.min(335,(drag.x-e.clientX)*scale*3.8));drag.vy=Math.max(-410,Math.min(0,(drag.y-e.clientY)*scale*4.7))}
-pad.onpointerdown=e=>{if(!active||drag||shot)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,vx:0,vy:0};pad.setPointerCapture(e.pointerId)};
-pad.onpointermove=e=>{if(drag&&e.pointerId===drag.id)aim(e)};
-pad.onpointerup=e=>{if(!drag||drag.id!==e.pointerId)return;aim(e);if(Math.hypot(drag.vx,drag.vy)>18)shot={...drag,at:t,prev:0};drag=null};
+function aim(e){const scale=360/canvas.clientWidth;drag.vx=Math.max(-35,Math.min(335,(drag.x-e.clientX)*scale*3.8));drag.vy=Math.max(-410,Math.min(0,(drag.y-e.clientY)*scale*4.7))}
 function targetMouse(e){
   const bounds=canvas.getBoundingClientRect();
   const x=(e.clientX-bounds.left)*360/bounds.width, y=(e.clientY-bounds.top)*400/bounds.height;
@@ -129,15 +139,25 @@ function targetMouse(e){
   drag={id:e.pointerId,flight,vx:(x-origin.x)/flight,vy:(y-origin.y)/flight-gravity*flight/2};
 }
 canvas.onpointerdown=e=>{
-  if(e.pointerType!=='mouse'||e.button!==0||!active||drag||shot)return;
-  targetMouse(e);canvas.setPointerCapture(e.pointerId);
+  if(!active||drag||shot||e.button!==0)return;
+  if(e.pointerType==='mouse')targetMouse(e);
+  else{
+    const bounds=canvas.getBoundingClientRect();
+    if(e.clientY<bounds.top+bounds.height*2/3)return;
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,vx:0,vy:0};
+  }
+  canvas.setPointerCapture(e.pointerId);
 };
-canvas.onpointermove=e=>{if(drag?.flight&&drag.id===e.pointerId)targetMouse(e)};
+canvas.onpointermove=e=>{
+  if(drag?.id!==e.pointerId)return;
+  if(drag.flight)targetMouse(e);else aim(e);
+};
 canvas.onpointerup=e=>{
-  if(!drag?.flight||drag.id!==e.pointerId)return;
-  targetMouse(e);shot={...drag,at:t,prev:0};drag=null;
+  if(drag?.id!==e.pointerId)return;
+  if(drag.flight)targetMouse(e);else aim(e);
+  if(drag.flight||Math.hypot(drag.vx,drag.vy)>18)shot={...drag,at:t,prev:0};
+  drag=null;
 };
-function cancelPointer(e){if(drag?.id===e.pointerId)drag=null}
-for(const control of [canvas,pad])control.onlostpointercapture=control.onpointercancel=cancelPointer;
+canvas.onlostpointercapture=canvas.onpointercancel=e=>{if(drag?.id===e.pointerId)drag=null};
 requestAnimationFrame(frame);
 </script></html>
