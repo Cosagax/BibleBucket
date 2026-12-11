@@ -3,7 +3,7 @@
 <title>David &amp; Goliath · Bible Bucket</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#171d23;color:#fff1d6;font:16px system-ui;display:grid;place-items:center;min-height:100svh}main{width:min(100%,29rem);height:min(100svh,55rem);display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#242b2e}header,footer{padding:10px 18px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #746b52}small{font-size:10px;letter-spacing:.18em;color:#ecd198}h1{font:600 23px Georgia;margin:2px 0}time{font:bold 24px monospace}section{position:relative;overflow:hidden;background:#debf91}canvas{width:100%;height:100%;display:block}aside{position:absolute;inset:0;display:grid;align-content:center;padding:8%;background:#16202780}aside[hidden]{display:none}article{padding:23px;background:#202a2e;color:#fff1d6;border-top:3px solid #eabb70;box-shadow:0 10px 36px #161a2055}h2{font:32px Georgia;margin:7px 0}p{line-height:1.45}button{background:#efd39a;color:#23292c;padding:12px 20px;border:0;border-radius:4px;font-weight:bold}footer{padding-bottom:max(10px,env(safe-area-inset-bottom))}#pad{height:clamp(100px,19svh,155px);border:1px solid #796f59;border-radius:14px;background:radial-gradient(ellipse at 55% 30%,#40484a,#272f32);display:grid;place-content:center;text-align:center;touch-action:none;user-select:none;cursor:grab}#msg{min-height:1.5em;margin:0 0 6px;font-size:14px}#pad b{font:24px Georgia}#pad span{font-size:12px;color:#e0d4bc}canvas{touch-action:none}@media(pointer:fine){canvas{cursor:crosshair}#pad span{font-size:0}#pad span:after{content:"Or hold over a target in the valley and release";font-size:13px}}#pad:active{cursor:grabbing}</style>
-<main><header><div><small>VALLEY OF ELAH · 1 SAMUEL 17</small><h1>David &amp; Goliath</h1></div><time id="clock">1:00</time></header><section><canvas aria-label="David stands at the lower left. Watch Goliath lift his chin on his long step."></canvas><aside><article><small>1 SAMUEL 17</small><h2 id="title">Face the giant</h2><p id="intro">You have one minute. On his long step Goliath lifts his chin. Aim for the forehead beneath his bronze helmet. Mouse: hold over a target in the valley, adjust the dotted arc, then release. Touch: pull down and left on the sling pad and lift your thumb.</p><button id="go">Enter the valley</button></article></aside></section><footer><div id="msg" role="status">Five smooth stones from the brook.</div><div id="pad"><b>Sling pad</b><span>Pull back · Aim with the dotted arc · Release</span></div></footer></main>
+<main><header><div><small>VALLEY OF ELAH · 1 SAMUEL 17</small><h1>David &amp; Goliath</h1></div><time id="clock">1:00</time></header><section><canvas aria-label="David stands at the lower left. Watch Goliath lower his shield and lean forward."></canvas><aside><article><small>1 SAMUEL 17</small><h2 id="title">Face the giant</h2><p id="intro">You have one minute. Wait for Goliath to lower his shield to his hip. Aim at his exposed forehead while he holds it there. Mouse: hold over a target in the valley, adjust the dotted arc, then release. Touch: pull down and left on the sling pad and lift your thumb.</p><button id="go">Enter the valley</button></article></aside></section><footer><div id="msg" role="status">Five smooth stones from the brook.</div><div id="pad"><b>Sling pad</b><span>Pull back · Aim with the dotted arc · Release</span></div></footer></main>
 <script>
 'use strict';
 const $=s=>document.querySelector(s),canvas=$('canvas'),ctx=canvas.getContext('2d'),pad=$('#pad'),msg=$('#msg');
@@ -22,10 +22,15 @@ for(let i=0;i<13;i++){const x=i*32-9,y=143+26*Math.sin(i*.31);poly('#776859',[x,
 poly('#d3ab76',[0,217],[76,202],[165,192],[242,164],[360,153],[360,400],[0,400]);poly('#af9676',[0,315],[81,278],[185,252],[245,210],[207,252],[102,291],[0,347]);poly('#746f5a',[0,360],[47,339],[124,350],[179,333],[264,347],[360,317],[360,400],[0,400]);
 for(let i=0;i<69;i++){let x=(i*137)%365,y=207+(i*53)%191;line(x,y,x+3+(i%6),y-1,'#917956',1.3);if(i%4===0)line(x,y,x-2,y-5,'#787453',1)}
 }
-function giant(){const phase=t*1.55,step=Math.max(0,Math.sin(phase))**2;// A tucked chin hides the brow. The long step lifts the head and tilts the rim back.
-const browX=-step*28, browY=-83-step*8+2*Math.cos(phase);
-const brim=5-15*step;
-return {browX,browY,brim,x:276-t*.54,y:246+t*.5,s:.92+t*.003,step,phase}}
+function giant(){
+  const phase=t*1.55, beat=t%8;
+  // Lower over half a second, hold for five seconds, then raise again.
+  const lowered=Math.max(0,Math.min(1,(beat-2)*2,(8-beat)*2));
+  const browX=-14*lowered, browY=-84-6*lowered+Math.cos(phase);
+  return {phase,browX,browY,brim:-9,shieldX:-4+21*lowered,shieldY:-81+44*lowered,
+    x:276-t*.54,y:246+t*.5,s:.92+t*.003};
+}
+const shieldWidth=19,shieldHeight=31;
 function figures(g){ctx.save();ctx.translate(g.x,g.y);ctx.scale(g.s,g.s);const k=g.browX,b=g.browY,stride=Math.sin(g.phase)*10;
 oval(2,1,35,6,'#9a7957');line(5,-34,7+stride,0,'#513d36',9);line(-6,-34,-12-stride,-1,'#70503a',9);
 line(11+k*.6,-58,26+k*.5,-47,'#875e45',8);line(26+k*.5,-47,31,-59,'#a57956',7);line(29,-8,34,-111,'#58432e',3);poly('#526361',[31,-108],[35,-125],[38,-109]);
@@ -36,19 +41,28 @@ const rim=b+g.brim;
 ctx.beginPath();ctx.ellipse(k,rim,12,15,0,Math.PI,2*Math.PI);ctx.fillStyle='#836037';ctx.fill();
 line(k-11,rim,k+11,rim,'#e2b766',2.5);
 line(k+9,rim-1,k+8,rim+5,'#af8247',3);
+const sx=g.shieldX,sy=g.shieldY;
+line(k*.6-7,-65,sx-13,sy+9,'#865e41',8);
+line(sx-13,sy+9,sx,sy,'#b68560',7);
+oval(sx,sy,shieldWidth,shieldHeight,'#563d2c');
+oval(sx,sy,17,29,'#c09757');oval(sx,sy,14.5,26,'#845631');
+for(const offset of [-7,0,7])line(sx+offset,sy-19,sx+offset,sy+19,'#af814b',1.4);
+oval(sx,sy,7,8,'#dab373');oval(sx,sy,4.5,5.5,'#8b6d46');
 ctx.restore();
 line(44,349,39,364,'#583e30',5);line(52,349,55,362,'#583e30',5);poly('#ded0a7',[43,327],[53,325],[60,350],[36,350]);poly('#526d72',[42,327],[49,327],[55,348],[47,353]);oval(48,320,7,9,'#b18560');poly('#46382f',[40,322],[39,315],[43,310],[51,310],[56,316],[48,315],[44,322]);line(51,331,65,319,'#b78b65',4);line(65,319,73,312,'#5b493a',1.5)}
 function point(v,a){return {x:origin.x+v.vx*a,y:origin.y+v.vy*a+gravity*a*a/2}}
-function end(win){active=false;shot=drag=null;$('aside').hidden=false;$('#title').textContent=win?'The giant falls':'The minute is up';$('#intro').textContent=win?'Your stone struck Goliath’s forehead as he lifted his chin.':'Watch his chin rise on the long step. His forehead appears beneath the bronze rim.';$('#go').textContent='Play again';msg.textContent=win?'Forehead hit':'Time expired'}
+function end(win){active=false;shot=drag=null;$('aside').hidden=false;$('#title').textContent=win?'The giant falls':'The minute is up';$('#intro').textContent=win?'Your stone struck Goliath’s forehead while his shield was down.':'Watch his shield drop to his hip. Take aim while his head is clear.';$('#go').textContent='Play again';msg.textContent=win?'Forehead hit':'Time expired'}
 function feedback(s){msg.textContent=s;lastFeedback=t;shot=null}
 function frame(now){if(active)t=(now-start)/1000;const left=Math.max(0,60-Math.floor(t));$('#clock').textContent=left===60?'1:00':'0:'+String(left).padStart(2,'0');if(active&&t>=60)end(false);
 const r=canvas.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),w=Math.round(r.width*d),h=Math.round(r.height*d);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}ctx.setTransform(w/360,0,0,h/400,0,0);scene();const g=giant();figures(g);
 if(drag){for(let i=1;i<=34;i++){let p=point(drag,i*(drag.flight||1.36)/34);oval(p.x,p.y,1.8,1.8,'#ffffdd')}}
 if(shot){const a=t-shot.at;for(let i=shot.prev;i<=a+.005&&shot;i+=.005){const p=point(shot,Math.min(i,a)),x=(p.x-g.x)/g.s,y=(p.y-g.y)/g.s;
 const dx=x-g.browX,dy=y-g.browY,aboveRim=dy-g.brim;
-if((aboveRim<=1.25 && (dx/13)**2+(Math.min(0,aboveRim)/16)**2<=1) ||
+if(((x-g.shieldX)/shieldWidth)**2+((y-g.shieldY)/shieldHeight)**2<=1)
+  feedback('Blocked · The stone struck his shield.');
+else if((aboveRim<=1.25 && (dx/13)**2+(Math.min(0,aboveRim)/16)**2<=1) ||
    (dx>=6.5 && dx<=10.5 && aboveRim>=-1 && aboveRim<=6))feedback('Helmet hit · The stone glanced off the bronze.');
-else if(dy>g.brim+1.25 && (dx/8)**2+(dy/4.5)**2<=1)end(true);
+else if((dx/19)**2+(dy/14)**2<=1)end(true);
 else if(p.y>390||p.x>365||p.x<0)feedback('Miss · The stone sailed clear.')}
 if(shot){shot.prev=a;const p=point(shot,a);oval(p.x,p.y,4,4,'#353531');oval(p.x-1,p.y-1,1.5,1,'#ded7be')}}
 if(active&&Math.floor(t/7)!==lastTaunt&&t-lastFeedback>2){lastTaunt=Math.floor(t/7);msg.textContent=['Goliath calls, “Choose a man!”','“Am I a dog?” Goliath jeers.','Goliath calls, “Come to me!”'][lastTaunt%3]}
