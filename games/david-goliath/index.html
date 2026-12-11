@@ -84,7 +84,7 @@ const dx=x-g.browX,dy=y-g.browY,aboveRim=dy-g.brim;
 if(shieldCovers(g,x,y))
   feedback('Blocked · The stone struck his shield.');
 else if(aboveRim<0 && (dx/5)**2+(aboveRim/5)**2<=1)feedback('Helmet hit · The stone glanced off the bronze.');
-else if((dx/19)**2+(dy/14)**2<=1)end(true);
+else if((dx/19)**2+(dy/14)**2<=1 && !shieldCovers(g,g.browX,g.browY))end(true);
 else if(p.y>390||p.x>365||p.x<0)feedback('Miss · The stone sailed clear.')}
 if(shot){shot.prev=a;const p=point(shot,a);oval(p.x,p.y,4,4,'#353531');oval(p.x-1,p.y-1,1.5,1,'#ded7be')}}
 if(active&&Math.floor(t/7)!==lastTaunt&&t-lastFeedback>2){lastTaunt=Math.floor(t/7);msg.textContent=['Goliath calls, “Choose a man!”','“Am I a dog?” Goliath jeers.','Goliath calls, “Come to me!”'][lastTaunt%3]}
