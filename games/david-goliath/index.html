@@ -35,7 +35,7 @@ async function loadGoliath(){
   const button=$('#go');
   button.disabled=true;
   try {
-    const parts=[[bodyArt,'goliath-body.png'],[upperArmArt,'goliath-upper-arm.png'],[forearmArt,'goliath-forearm.png'],[swordArt,'goliath-sword.png'],[shieldArt,'goliath-shield.png']];
+    const parts=[[bodyArt,'goliath-body.png?pose=articulated'],[upperArmArt,'goliath-upper-arm.png'],[forearmArt,'goliath-forearm.png'],[swordArt,'goliath-sword.png'],[shieldArt,'goliath-shield.png']];
     await Promise.all(parts.map(async ([image,file])=>{image.src=file;await image.decode()}));
     const mask=document.createElement('canvas');
     mask.width=shieldArt.naturalWidth;mask.height=shieldArt.naturalHeight;
