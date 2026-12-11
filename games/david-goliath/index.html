@@ -8,7 +8,7 @@
 canvas{touch-action:none;user-select:none;background:url("./valley-of-elah-storm-study.jpg") center/cover no-repeat}
 @media(pointer:fine){canvas{cursor:crosshair}.touch-hint{display:none}.mouse-hint{display:inline}}
 </style>
-<main><header><div><small>VALLEY OF ELAH · 1 SAMUEL 17</small><h1>David &amp; Goliath</h1></div><time id="clock">1:00</time></header><section><canvas aria-label="David stands at the lower left. Watch Goliath lower his shield and lean forward."></canvas><aside><article><small>1 SAMUEL 17</small><h2 id="title">Face the giant</h2><p id="intro">You have one minute. Wait for Goliath to lower his shield to his hip. Aim at his exposed forehead while he holds it there. Mouse: hold over a target in the valley, adjust the dotted arc, then release. Touch: start in the lower third of the valley, pull down and left, then lift your thumb.</p><button id="go">Enter the valley</button></article></aside></section><footer><div id="msg" role="status">Five smooth stones from the brook.</div><p class="hint"><span class="touch-hint">Lower third: pull down and left, then release.</span><span class="mouse-hint">Hold over your target, then release.</span></p></footer></main>
+<main><header><div><small>VALLEY OF ELAH · 1 SAMUEL 17</small><h1>David &amp; Goliath</h1></div><time id="clock">1:00</time></header><section><canvas aria-label="David stands at the lower left. Watch Goliath lower his shield and lean forward."></canvas><aside><article><small>1 SAMUEL 17</small><h2 id="title">Face the giant</h2><p id="intro">You have one minute. Wait for Goliath to lower his shield to his hip. Aim at his exposed forehead while he holds it there. Mouse: hold over a target in the valley, adjust the dotted arc, then release. Touch and hold your target to see the arc, then lift to throw. You can also pull down and left from the lower third.</p><button id="go">Enter the valley</button></article></aside></section><footer><div id="msg" role="status">Five smooth stones from the brook.</div><p class="hint"><span class="touch-hint">Touch your target to aim. Lift to throw.</span><span class="mouse-hint">Hold over your target, then release.</span></p></footer></main>
 <script>
 'use strict';
 const $=s=>document.querySelector(s),canvas=$('canvas'),ctx=canvas.getContext('2d'),msg=$('#msg');
@@ -132,30 +132,34 @@ if(active&&Math.floor(t/7)!==lastTaunt&&t-lastFeedback>2){lastTaunt=Math.floor(t
 requestAnimationFrame(frame)}
 $('#go').onclick=()=>{t=0;start=performance.now();active=true;drag=shot=null;lastTaunt=-1;lastFeedback=-10;$('aside').hidden=true};
 function aim(e){const scale=360/canvas.clientWidth;drag.vx=Math.max(-35,Math.min(335,(drag.x-e.clientX)*scale*3.8));drag.vy=Math.max(-410,Math.min(0,(drag.y-e.clientY)*scale*4.7))}
-function targetMouse(e){
+function aimAtTarget(e){
   const bounds=canvas.getBoundingClientRect();
   const x=(e.clientX-bounds.left)*360/bounds.width, y=(e.clientY-bounds.top)*400/bounds.height;
   const flight=.88;
-  drag={id:e.pointerId,flight,vx:(x-origin.x)/flight,vy:(y-origin.y)/flight-gravity*flight/2};
+  drag.flight=flight;
+  drag.vx=(x-origin.x)/flight;
+  drag.vy=(y-origin.y)/flight-gravity*flight/2;
+}
+function updateAim(e){
+  // A deliberate diagonal pull from the lower field switches this gesture to sling mode.
+  if(drag.canPull && drag.x-e.clientX>=8 && e.clientY-drag.y>=8)drag.pullback=true;
+  if(drag.pullback){drag.flight=0;aim(e)}else aimAtTarget(e);
 }
 canvas.onpointerdown=e=>{
   if(!active||drag||shot||e.button!==0)return;
-  if(e.pointerType==='mouse')targetMouse(e);
-  else{
-    const bounds=canvas.getBoundingClientRect();
-    if(e.clientY<bounds.top+bounds.height*2/3)return;
-    drag={id:e.pointerId,x:e.clientX,y:e.clientY,vx:0,vy:0};
-  }
+  const bounds=canvas.getBoundingClientRect();
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,pullback:false,
+    canPull:e.pointerType!=='mouse' && e.clientY>=bounds.top+bounds.height*2/3};
+  aimAtTarget(e);
   canvas.setPointerCapture(e.pointerId);
 };
 canvas.onpointermove=e=>{
-  if(drag?.id!==e.pointerId)return;
-  if(drag.flight)targetMouse(e);else aim(e);
+  if(drag?.id===e.pointerId)updateAim(e);
 };
 canvas.onpointerup=e=>{
   if(drag?.id!==e.pointerId)return;
-  if(drag.flight)targetMouse(e);else aim(e);
-  if(drag.flight||Math.hypot(drag.vx,drag.vy)>18)shot={...drag,at:t,prev:0};
+  updateAim(e);
+  if(!drag.pullback||Math.hypot(drag.vx,drag.vy)>18)shot={...drag,at:t,prev:0};
   drag=null;
 };
 canvas.onlostpointercapture=canvas.onpointercancel=e=>{if(drag?.id===e.pointerId)drag=null};
