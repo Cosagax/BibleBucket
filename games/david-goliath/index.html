@@ -220,13 +220,17 @@ const captainCrossing=7;
 const captainArt=new Image();
 captainArt.src='../jesus-birth-2/captain-orbs.png';
 function drawCaptain(){
-  const run=t-captainCrossing;
+  const returning=t>=firstOpening;
+  const run=t-(returning?firstOpening:captainCrossing);
   if(!active||run<0||run>=4.5||!captainArt.naturalWidth)return;
   const stride=Math.abs(Math.sin(run*11));
   const height=2*(28+stride);
   const width=height*captainArt.naturalWidth/captainArt.naturalHeight;
   const x=360-(360+width)*run/4.5;
+  ctx.save();
+  if(returning){ctx.translate(360,0);ctx.scale(-1,1)}
   ctx.drawImage(captainArt,x,236-height-3*stride,width,height);
+  ctx.restore();
 }
 function giant(view){
   const phase=t*1.55, partial=t<30;
