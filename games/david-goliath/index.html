@@ -113,55 +113,44 @@ function drawCrowds(moment){
   if(!crowdArt.naturalWidth)return;
   const quiet=reducedStorm.matches;
   for(let side=0;side<2;side++){
-    for(let layer=0;layer<2;layer++){
-      const width=112,height=70;
-      const x=side?360-width+4:-4;
-      const y=side?108:103;
-      const phase=t+side*2.8+layer*1.6;
-      const idle=quiet?0:Math.sin(Math.min(1,(phase%5)/1.4)*Math.PI)**2;
-      let lift=0,lean=idle*(side ? .023 : -.009);
-      let shift=0;
-      if(layer && active && !quiet && moment===null){
-        const elapsed=t-(side?1.2:4.6);
-        const gesture=Math.max(0,Math.min(1,elapsed/.55,(2.15-elapsed)/.75));
-        const ease=gesture*gesture*(3-2*gesture);
-        shift=(side?-5:6)*ease;
-        lean+=(side?-.12:.065)*ease;
-        if(!side)lift=2*Math.sin(Math.PI*ease);
-      }
-      if(moment!==null){
-        const age=Math.max(0,moment-.35-side*.12-layer*.17);
-        const ease=quiet?1:Math.min(1,age/.35);
-        if(side){
-          shift=ease*(layer?4:2);
-          lean=ease*(layer ? .10 : .055);
-          lift=-ease*1.5;
-        }else{
-          lift=ease*(quiet?2:2+3*Math.sin(age*5.8)**2);
-          lean=-ease*.035;
-        }
-      }
-      ctx.save();
-      ctx.translate(x+width/2+shift,y+height-lift);
-      if(layer){
-        // Enlarge around each front figure's boots, then bring them in from the margin.
-        const bootX=side?2:-22;
-        ctx.translate(bootX+(side?-8:9),-9);
-        ctx.scale(1.30,1.30);
-        ctx.translate(-bootX,9);
-      }
-      ctx.rotate(lean);
-      ctx.globalAlpha=1;
-      ctx.drawImage(crowdArt,layer*640,side*400,640,400,-width/2,-height,width,height);
-      ctx.restore();
+    const x=side?252:-4,y=side?108:103;
+    ctx.save();
+    ctx.translate(x+56,y+70);
+    ctx.drawImage(crowdArt,0,side*400,640,400,-56,-70,112,70);
+    const bootX=side?2:-22;
+    ctx.translate(bootX+(side?-8:9),-9);
+    ctx.scale(1.30,1.30);
+    ctx.translate(-bootX,9);
+    // Fixed contact shadows, boots, and surrounding spectators.
+    for(const foot of (side?[[145,165],[181,166]]:[[26,168],[54,169],[92,163],[119,163]])){
+      oval(-56+foot[0]*.35,-70+foot[1]*.35,2.5,.65,'rgba(46,33,22,.36)');
     }
+    ctx.drawImage(crowdArt,640,side*400,640,400,-56,-70,112,70);
+    let lean=0,stretch=1;
+    if(moment!==null){
+      const age=Math.max(0,moment-(side ? .65:.45));
+      const ease=quiet?1:Math.min(1,age/.3);
+      lean=(side?-.24:-.08)*ease;
+      stretch+=side?-.13*ease:ease*(quiet ? .09:.10+.09*Math.sin(age*5.8)**2);
+    }else if(active&&!quiet){
+      const elapsed=t-(side?1.2:4.6);
+      const progress=Math.max(0,Math.min(1,elapsed/.55,(2.15-elapsed)/.75));
+      lean=(side ? .23:-.22)*progress*progress*(3-2*progress);
+    }
+    // Shear only the isolated upper body; the waist stays attached to the planted legs.
+    const waist=-70+(side?101:125)*.35;
+    ctx.translate(0,waist);
+    ctx.transform(1,0,lean,stretch,0,0);
+    ctx.translate(0,-waist);
+    ctx.drawImage(crowdArt,1280,side*400,640,400,-56,-70,112,70);
+    ctx.restore();
   }
 }
 async function loadGoliath(){
   const button=$('#go');
   button.disabled=true;
   try {
-    const parts=[[defeatedArt,'goliath-defeated.webp'],[crowdArt,'slope-crowds.webp?v=sunlit-front'],[davidArt,'david-shepherd.png'],[upperDavidArt,'david-upper-arm.png'],[foreDavidArt,'david-forearm.png'],[slingArt,'david-sling.png'],[bodyArt,'champion-torso.png'],[upperArmArt,'goliath-upper-arm.png'],[forearmArt,'goliath-forearm.png'],[spearArt,'champion-spear.png'],[scabbardArt,'champion-scabbard.png'],[throwingArmArt,'champion-throwing-arm.png'],[shieldArt,'goliath-shield.png']];
+    const parts=[[defeatedArt,'goliath-defeated.webp'],[crowdArt,'slope-crowds.webp?v=planted-watchers'],[davidArt,'david-shepherd.png'],[upperDavidArt,'david-upper-arm.png'],[foreDavidArt,'david-forearm.png'],[slingArt,'david-sling.png'],[bodyArt,'champion-torso.png'],[upperArmArt,'goliath-upper-arm.png'],[forearmArt,'goliath-forearm.png'],[spearArt,'champion-spear.png'],[scabbardArt,'champion-scabbard.png'],[throwingArmArt,'champion-throwing-arm.png'],[shieldArt,'goliath-shield.png']];
     await Promise.all(parts.map(async ([image,file])=>{image.src=file;await image.decode()}));
     const mask=document.createElement('canvas');
     mask.width=shieldArt.naturalWidth;mask.height=shieldArt.naturalHeight;
