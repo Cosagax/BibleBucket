@@ -139,7 +139,7 @@ function drawCrowds(moment){
         ctx.translate(-bootX,9);
       }
       ctx.rotate(lean);
-      ctx.globalAlpha=.91;
+      ctx.globalAlpha=1;
       ctx.drawImage(crowdArt,layer*640,side*400,640,400,-width/2,-height,width,height);
       ctx.restore();
     }
@@ -149,7 +149,7 @@ async function loadGoliath(){
   const button=$('#go');
   button.disabled=true;
   try {
-    const parts=[[defeatedArt,'goliath-defeated.webp'],[crowdArt,'slope-crowds.webp?v=front-row'],[davidArt,'david-shepherd.png'],[upperDavidArt,'david-upper-arm.png'],[foreDavidArt,'david-forearm.png'],[slingArt,'david-sling.png'],[bodyArt,'champion-torso.png'],[upperArmArt,'goliath-upper-arm.png'],[forearmArt,'goliath-forearm.png'],[spearArt,'champion-spear.png'],[scabbardArt,'champion-scabbard.png'],[throwingArmArt,'champion-throwing-arm.png'],[shieldArt,'goliath-shield.png']];
+    const parts=[[defeatedArt,'goliath-defeated.webp'],[crowdArt,'slope-crowds.webp?v=front-rank-contrast'],[davidArt,'david-shepherd.png'],[upperDavidArt,'david-upper-arm.png'],[foreDavidArt,'david-forearm.png'],[slingArt,'david-sling.png'],[bodyArt,'champion-torso.png'],[upperArmArt,'goliath-upper-arm.png'],[forearmArt,'goliath-forearm.png'],[spearArt,'champion-spear.png'],[scabbardArt,'champion-scabbard.png'],[throwingArmArt,'champion-throwing-arm.png'],[shieldArt,'goliath-shield.png']];
     await Promise.all(parts.map(async ([image,file])=>{image.src=file;await image.decode()}));
     const mask=document.createElement('canvas');
     mask.width=shieldArt.naturalWidth;mask.height=shieldArt.naturalHeight;
