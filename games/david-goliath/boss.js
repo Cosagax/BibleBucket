@@ -71,12 +71,13 @@ function intercept(p,time){
 function blockStone(p){
   bounce={...p,at:t};clang();feedback('Blocked · The stone rang off his shield.');
 }
+function impactPulse(){return Math.max(0,1-(performance.now()/1000-hurtAt)/.32)}
 function drawCombat(){
   if(spear){
     const pose=spearPose(t);
     if(t<spear.at+flightTime)drawFlyingSpear(pose);
     else {
-      spear=null;hearts--;hurtAt=t;
+      spear=null;hearts--;hurtAt=performance.now()/1000;
       if(drag&&canvas.hasPointerCapture(drag.id))canvas.releasePointerCapture(drag.id);
       drag=null;
       if(hearts===0)end(false);else announce('Spear hit · '+hearts+(hearts===1?' heart left':' hearts left'));
@@ -97,10 +98,16 @@ function drawCombat(){
   }
   ctx.save();ctx.font='bold 12px Georgia';ctx.textAlign='center';ctx.lineWidth=2;
   for(let i=0;i<3;i++){
-    const x=37+11*i;ctx.strokeStyle='#422b24';ctx.strokeText('♥',x,378);
-    ctx.fillStyle=i<hearts?'#ff936d':'#655b53';ctx.fillText('♥',x,378);
+    const x=37+11*i;ctx.strokeStyle='#422b24';ctx.strokeText(i<hearts?'♥':'♡',x,378);
+    ctx.fillStyle=i<hearts?'#ff936d':'#eddaca';ctx.fillText(i<hearts?'♥':'♡',x,378);
   }
-  if(t-hurtAt<.25){ctx.strokeStyle='#ffd1a3';ctx.beginPath();ctx.arc(48,331,18,0,2*Math.PI);ctx.stroke()}
+  const pulse=impactPulse();
+  if(pulse>0){
+    ctx.globalAlpha=Math.min(1,3*pulse);ctx.lineWidth=3;ctx.strokeStyle='#ff5149';
+    ctx.beginPath();ctx.arc(48,319,14+17*(1-pulse),0,2*Math.PI);ctx.stroke();
+    ctx.font='bold 14px system-ui';ctx.strokeStyle='#531c23';ctx.fillStyle='#ffac98';
+    ctx.strokeText('POW!',72,301);ctx.fillText('POW!',72,301);
+  }
   ctx.restore();
 }
 
