@@ -85,7 +85,7 @@ function drawDavid(){
   drawArmLayer(foreDavidArt,elbow,hand,31,7,-13,48);
 }
 
-const crowdArt=new Image();
+const crowdArt=new Image(), defeatedArt=new Image();
 let victoryAt=null;
 function beginVictory(){
   victoryAt=performance.now();
@@ -149,7 +149,7 @@ async function loadGoliath(){
   const button=$('#go');
   button.disabled=true;
   try {
-    const parts=[[crowdArt,'slope-crowds.webp?v=front-row'],[davidArt,'david-shepherd.png'],[upperDavidArt,'david-upper-arm.png'],[foreDavidArt,'david-forearm.png'],[slingArt,'david-sling.png'],[bodyArt,'champion-torso.png'],[upperArmArt,'goliath-upper-arm.png'],[forearmArt,'goliath-forearm.png'],[spearArt,'champion-spear.png'],[scabbardArt,'champion-scabbard.png'],[throwingArmArt,'champion-throwing-arm.png'],[shieldArt,'goliath-shield.png']];
+    const parts=[[defeatedArt,'goliath-defeated.webp'],[crowdArt,'slope-crowds.webp?v=front-row'],[davidArt,'david-shepherd.png'],[upperDavidArt,'david-upper-arm.png'],[foreDavidArt,'david-forearm.png'],[slingArt,'david-sling.png'],[bodyArt,'champion-torso.png'],[upperArmArt,'goliath-upper-arm.png'],[forearmArt,'goliath-forearm.png'],[spearArt,'champion-spear.png'],[scabbardArt,'champion-scabbard.png'],[throwingArmArt,'champion-throwing-arm.png'],[shieldArt,'goliath-shield.png']];
     await Promise.all(parts.map(async ([image,file])=>{image.src=file;await image.decode()}));
     const mask=document.createElement('canvas');
     mask.width=shieldArt.naturalWidth;mask.height=shieldArt.naturalHeight;
@@ -229,17 +229,23 @@ function figures(g,moment){
   ctx.save();ctx.translate(g.x,g.y);ctx.scale(g.s,g.s);
   if(shieldPixels){
     oval(0,0,29,4,'rgba(48,38,30,.26)');
-    if(moment!==null){
-      // Pitch forward toward David, foreshortening the body as it meets the ground.
-      const progress=reducedStorm.matches?1:Math.min(1,moment/1.05)**1.8;
-      const reach=Math.min(1,(g.x-12)/(130*g.s));
-      ctx.scale(1-progress*(1-reach),1-.49*progress);
-      ctx.rotate(-1.49*progress);
+    const seated=moment!==null&&(reducedStorm.matches||moment>=.14);
+    if(seated){
+      const settle=reducedStorm.matches?0:Math.max(0,1-(moment-.14)/.23);
+      const width=Math.min(159,(g.x-2)/(.46*g.s),(358-g.x)/(.54*g.s));
+      const height=width*defeatedArt.naturalHeight/defeatedArt.naturalWidth;
+      ctx.drawImage(defeatedArt,-.46*width,-.89*height-6*settle*settle,width,height);
+    }else{
+      if(moment!==null){
+        const recoil=Math.min(1,moment/.09);
+        ctx.translate(3*recoil,0);
+        ctx.scale(1+.024*recoil,1-.045*recoil);
+      }
+      ctx.drawImage(bodyArt,g.sway-44,g.rise-128,85.33,128);
+      drawWeapon(g);
+      drawShieldArm(g);
+      ctx.drawImage(shieldArt,g.shieldX-shieldWidth/2,g.shieldY-shieldHeight/2,shieldWidth,shieldHeight);
     }
-    ctx.drawImage(bodyArt,g.sway-44,g.rise-128,85.33,128);
-    drawWeapon(g);
-    drawShieldArm(g);
-    ctx.drawImage(shieldArt,g.shieldX-shieldWidth/2,g.shieldY-shieldHeight/2,shieldWidth,shieldHeight);
   }
   ctx.restore();
   ctx.save();
