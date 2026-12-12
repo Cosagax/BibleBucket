@@ -176,7 +176,7 @@ function drawCaptain(){
   const x=360-(360+width)*run/4.5;
   ctx.drawImage(captainArt,x,236-height-3*stride,width,height);
 }
-function giant(){
+function giant(view){
   const phase=t*1.55, partial=t<30;
   const beat=(t-(partial?firstOpening:30))%7;
   const hold=partial ? .5 : (t>=45 ? 2 : 1);
@@ -188,10 +188,12 @@ function giant(){
   const progress=t/60;
   const turn=Math.sin(2*Math.PI*progress);
   const x=276-192*progress-60*turn;
-  const y=246+115*progress;
+  const groundY=246+115*progress;
+  // Preserve the painted foot position while the figure and its hit geometry scale uniformly.
+  const y=view ? groundY+(groundY-365)*view.extraHeight/400 : groundY;
   return {sway,rise,browX:sway-5,browY:rise-121,brim:-3,
     shieldX:sway-12+27*lowered,shieldY:rise-93+48*lowered,
-    x,y,lowered,s:fighterScale*(.92+.29*progress)};
+    x,y,lowered,s:fighterScale*(.92+.38*progress+.32*progress**5)};
 }
 function shieldCovers(g,x,y){
   const u=(x-g.shieldX)/shieldWidth+.5, v=(y-g.shieldY)/shieldHeight+.5;
@@ -302,11 +304,24 @@ function updateStory(){
     : (fieldWidth+labelWidth+36)*age/duration-labelWidth;
   comet.style.transform='translateX('+x+'px)';
 }
+// Keep the painted field edge to edge. Fit the duel in CSS pixels and use
+// the same inverse projection for pointer input, including after rotation.
+function duelView(bounds){
+  const scale=Math.min(bounds.width/360,bounds.height/400);
+  return {scale,extraHeight:bounds.height/scale-400,x:(bounds.width-360*scale)/2,y:(bounds.height-400*scale)*365/400};
+}
 function frame(now){if(active)t=Math.min(60,(now-start)/1000);const left=Math.max(0,60-Math.floor(t));$('#clock').textContent=left===60?'1:00':'0:'+String(left).padStart(2,'0');if(active&&t>=60)end(false);
 const r=canvas.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),w=Math.round(r.width*d),h=Math.round(r.height*d);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}ctx.setTransform(w/360,0,0,h/400,0,0);scene();drawSkyStars(r,now);drawOpeningStorm();
 const moment=victoryAt===null?null:Math.max(0,(now-victoryAt)/1000);
-drawCrowds(moment);drawCaptain();
-const g=giant();prepareAttack(g);figures(g,moment);
+const view=duelView(r);
+function setWorld(anchorY){
+  const offsetY=(r.height-400*view.scale)*anchorY/400;
+  ctx.setTransform(view.scale*w/r.width,0,0,view.scale*h/r.height,view.x*w/r.width,offsetY*h/r.height);
+}
+setWorld(175);drawCrowds(moment);
+setWorld(236);drawCaptain();
+setWorld(365);
+const g=giant(view);prepareAttack(g);figures(g,moment);
 if(moment!==null&&moment>=5&&$('aside').hidden)end(true);
 for(let i=0;i<stones.length;){
   if(advanceStone(stones[i],g))i++;else stones.splice(i,1);
@@ -316,10 +331,11 @@ if(drag){for(let i=1;i<=34;i++){let p=point(drag,i*(drag.flight||1.36)/34);oval(
 if(active&&!windup&&Math.floor(t/7)!==lastTaunt&&t-lastFeedback>2){lastTaunt=Math.floor(t/7);msg.textContent=['Goliath calls, “Choose a man!”','“Am I a dog?” Goliath jeers.','Goliath calls, “Come to me!”'][lastTaunt%3]}
 updateStory();requestAnimationFrame(frame)}
 $('#go').onclick=()=>{victoryAt=null;t=0;resetFight();start=performance.now();active=true;drag=null;stones.length=0;lastThrow=-Infinity;lastTaunt=-1;lastFeedback=-10;$('aside').hidden=true};
-function aim(e){const scale=360/canvas.clientWidth;drag.vx=Math.max(-35,Math.min(335,(drag.x-e.clientX)*scale*3.8));drag.vy=Math.max(-410,Math.min(0,(drag.y-e.clientY)*scale*4.7))}
+function aim(e){const scale=1/duelView(canvas.getBoundingClientRect()).scale;drag.vx=Math.max(-35,Math.min(335,(drag.x-e.clientX)*scale*3.8));drag.vy=Math.max(-410,Math.min(0,(drag.y-e.clientY)*scale*4.7))}
 function aimAtTarget(e){
   const bounds=canvas.getBoundingClientRect();
-  const x=(e.clientX-bounds.left)*360/bounds.width, y=(e.clientY-bounds.top)*400/bounds.height;
+  const view=duelView(bounds);
+  const x=(e.clientX-bounds.left-view.x)/view.scale,y=(e.clientY-bounds.top-view.y)/view.scale;
   const flight=.88;
   drag.flight=flight;
   drag.vx=(x-origin.x)/flight;
