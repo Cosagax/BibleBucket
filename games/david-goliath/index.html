@@ -15,7 +15,7 @@ canvas{touch-action:none;user-select:none;background:url("./valley-of-elah-storm
 #story-comet:before{content:"";position:absolute;right:100%;top:50%;width:36px;height:2px;background:linear-gradient(90deg,transparent,#ffe9b4);transform:rotate(8deg)}
 </style>
 <main><header><div><small>VALLEY OF ELAH · 1 SAMUEL 17</small><h1>David &amp; Goliath</h1></div><time id="clock">1:00</time></header><section><canvas aria-label="David stands at the lower left. Watch Goliath lower his shield and lean forward."></canvas><div id="story-comet" hidden><span></span><small></small></div><aside><article><small>1 SAMUEL 17</small><h2 id="title">Face the giant</h2><p id="intro">Survive the opening spear rush. When his shield drops, aim for his forehead. When he draws back, shoot the flying spear. Three hits cost David the duel. Hold your target to aim and release to throw.</p><button id="go">Enter the valley</button></article></aside></section><footer><div class="sling-status"><span id="sling-state">Ready</span><div id="msg" role="status">Five smooth stones from the brook.</div></div><p class="hint"><span class="touch-hint">Touch your target to aim. Lift to throw.</span><span class="mouse-hint">Hold over your target, then release.</span></p></footer></main>
-<script src="boss.js?v=three-phase-duel-1"></script>
+<script src="boss.js?v=late-cadence-1"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s),canvas=$('canvas'),ctx=canvas.getContext('2d'),msg=$('#msg');
@@ -190,7 +190,7 @@ function drawCaptain(){
 function giant(){
   const phase=t*1.55, partial=t<30;
   const beat=(t-(partial?firstOpening:30))%7;
-  const hold=partial ? .5 : 1;
+  const hold=partial ? .5 : (t>=45 ? 2 : 1);
   const drop=Math.max(0,Math.min(1,beat/.4,(hold+.8-beat)/.4));
   const lowered=t<firstOpening||(partial&&t>=29) ? 0 : drop*(partial?halfGuard:1);
   const sway=-5*lowered+1.2*Math.sin(phase);

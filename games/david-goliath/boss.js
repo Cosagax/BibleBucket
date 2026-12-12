@@ -49,7 +49,13 @@ function prepareAttack(g){
   if(t<nextWindup+windupDuration())return;
   const grip=spearGrip(g,1);
   spear={at:t,x:g.x+grip.x*g.s,y:g.y+grip.y*g.s,length:98*g.s};
-  throwsReleased++;windup=false;nextWindup=openingThrows[throwsReleased]?.start??(t+9);
+  throwsReleased++;
+  windup=false;
+  // Keep the windup itself readable. Add one extra interval for the part
+  // of the release-to-release cadence that falls in the final 15 seconds.
+  const cadence=9+windupDuration();
+  const lateInterval=Math.min(cadence,Math.max(0,t+cadence-45));
+  nextWindup=openingThrows[throwsReleased]?.start??(t+9+lateInterval);
 }
 function spearPose(time){
   const u=Math.max(0,Math.min(1,(time-spear.at)/flightTime));
