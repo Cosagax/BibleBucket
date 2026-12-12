@@ -109,7 +109,7 @@ function drawDavid(){
   drawArmLayer(foreDavidArt,elbow,hand,31,7,-13,48);
 }
 
-const crowdArt=new Image(), defeatedArt=new Image();
+const crowdArt=new Image(), defeatedArt=new Image(), knockoutArt=new Image(), droppedGear=new Image();
 let victoryAt=null;
 function beginVictory(){
   victoryAt=performance.now();
@@ -162,7 +162,7 @@ async function loadGoliath(){
   const button=$('#go');
   button.disabled=true;
   try {
-    const parts=[[defeatedArt,'goliath-defeated.webp'],[crowdArt,'slope-crowds.webp?v=planted-watchers'],[davidArt,'david-shepherd.png'],[upperDavidArt,'david-upper-arm.png'],[foreDavidArt,'david-forearm.png'],[slingArt,'david-sling.png'],[bodyArt,'champion-torso.png'],[upperArmArt,'goliath-upper-arm.png'],[forearmArt,'goliath-forearm.png'],[spearArt,'champion-spear.png'],[scabbardArt,'champion-scabbard.png'],[throwingArmArt,'champion-throwing-arm.png'],[shieldArt,'goliath-shield.png']];
+    const parts=[[knockoutArt,'goliath-knockout.webp'],[droppedGear,'dropped-gear.webp'],[defeatedArt,'goliath-defeated.webp'],[crowdArt,'slope-crowds.webp?v=planted-watchers'],[davidArt,'david-shepherd.png'],[upperDavidArt,'david-upper-arm.png'],[foreDavidArt,'david-forearm.png'],[slingArt,'david-sling.png'],[bodyArt,'champion-torso.png'],[upperArmArt,'goliath-upper-arm.png'],[forearmArt,'goliath-forearm.png'],[spearArt,'champion-spear.png'],[scabbardArt,'champion-scabbard.png'],[throwingArmArt,'champion-throwing-arm.png'],[shieldArt,'goliath-shield.png']];
     await Promise.all(parts.map(async ([image,file])=>{image.src=file;await image.decode()}));
     const mask=document.createElement('canvas');
     mask.width=shieldArt.naturalWidth;mask.height=shieldArt.naturalHeight;
@@ -255,7 +255,15 @@ function figures(g,moment){
       const settle=reducedStorm.matches?0:Math.max(0,1-(moment-.14)/.23);
       const width=Math.min(159,(g.x-2)/(.46*g.s),(358-g.x)/(.54*g.s));
       const height=width*defeatedArt.naturalHeight/defeatedArt.naturalWidth;
-      ctx.drawImage(defeatedArt,-.46*width,-.89*height-6*settle*settle,width,height);
+      if(moment<5){
+        ctx.drawImage(defeatedArt,-.46*width,-.89*height-6*settle*settle,width,height);
+      }else{
+        const remaining=reducedStorm.matches?0:Math.max(0,1-(moment-5)/.34);
+        const bodyWidth=width*1.14,bodyHeight=bodyWidth*knockoutArt.naturalHeight/knockoutArt.naturalWidth;
+        const left=Math.max((2-g.x)/g.s,Math.min((358-g.x)/g.s-bodyWidth,-.46*bodyWidth+4-4*remaining));
+        ctx.drawImage(knockoutArt,left,-bodyHeight-5*remaining*remaining,bodyWidth,bodyHeight);
+        ctx.drawImage(droppedGear,-.46*width,-.89*height,width,height);
+      }
     }else{
       if(moment!==null){
         const recoil=Math.min(1,moment/.09);
@@ -342,7 +350,7 @@ setWorld(175);drawCrowds(moment);
 setWorld(236);drawCaptain();
 setWorld(365);
 const g=giant(view);prepareAttack(g);figures(g,moment);
-if(moment!==null&&moment>=5&&$('aside').hidden)end(true);
+if(moment!==null&&moment>=8&&$('aside').hidden)end(true);
 for(let i=0;i<stones.length;){
   if(advanceStone(stones[i],g))i++;else stones.splice(i,1);
 }
