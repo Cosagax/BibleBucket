@@ -25,18 +25,22 @@ canvas{touch-action:none;user-select:none;background:url("./valley-of-elah-storm
 .opening #go{min-height:44px}
 #go:focus-visible{outline:3px solid white;outline-offset:3px}
 @media(max-height:480px){.opening aside{align-content:start}.opening article{margin:auto}}
-#victory-poster{display:none}
+.result-poster{display:none}
 main.ending{width:100%;max-width:none;height:100svh;display:grid;grid-template-rows:1fr;place-items:center;background:#171926}
 .ending>header,.ending>section,.ending>footer{display:none}
-.ending #victory-poster{display:block;position:relative;width:min(100%,66.6667svh);aspect-ratio:2/3}
-#victory-poster img{display:block;width:100%;height:100%;object-fit:contain}
-#victory-poster nav{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;align-items:flex-start;gap:4px;padding:clamp(4px,2vw,12px)}
-#victory-poster a,#victory-poster button{display:grid;place-items:center;text-align:center;min-height:44px;padding:6px clamp(5px,2vw,12px);font:600 clamp(12px,3.5vw,16px)/1.15 system-ui;color:#fff3d8;background:#202536ed;border:1px solid #bcaa81;border-radius:5px;text-decoration:none}
-#victory-poster :focus-visible{outline:3px solid white;outline-offset:2px}
+.ending:not(.lost) #victory-poster,.ending.lost #loss-poster{display:block;position:relative;width:min(100%,66.6667svh);aspect-ratio:2/3}
+.result-poster img{display:block;width:100%;height:100%;object-fit:contain}
+.result-poster nav{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;align-items:flex-start;gap:4px;padding:clamp(4px,2vw,12px)}
+.result-poster a,.result-poster button{display:grid;place-items:center;text-align:center;min-height:44px;padding:6px clamp(5px,2vw,12px);font:600 clamp(12px,3.5vw,16px)/1.15 system-ui;color:#fff3d8;background:#202536ed;border:1px solid #bcaa81;border-radius:5px;text-decoration:none}
+.result-poster :focus-visible{outline:3px solid white;outline-offset:2px}
+#loss-poster nav>*{min-width:0;overflow-wrap:anywhere}
 </style>
-<main class="opening"><header><div><small>VALLEY OF ELAH · 1 SAMUEL 17</small><h1>Goliath’s Punch-Out</h1></div><time id="clock">1:00</time></header><section><canvas aria-label="David stands at the lower left. Watch Goliath lower his shield and lean forward."></canvas><div id="story-comet" hidden><span></span><small></small></div><aside><article><img class="intro-poster" src="intro-poster.webp" width="1024" height="1536" alt="David faces the armored giant in the Valley of Elah."><small>1 SAMUEL 17</small><h2 id="title">Goliath’s Punch-Out</h2><p id="intro">Survive the rush. Shoot down spears. Three hits cost all three hearts. When the shield drops, hold or touch Goliath’s forehead and release.</p><button id="go">Enter the valley</button></article></aside></section><footer><div class="sling-status"><span id="sling-state">Ready</span><div id="msg" role="status">Five smooth stones from the brook.</div></div><p class="hint"><span class="touch-hint">Touch your target to aim. Lift to throw.</span><span class="mouse-hint">Hold over your target, then release.</span></p></footer><div id="victory-poster" role="region" aria-label="Victory in the Valley of Elah">
+<main class="opening"><header><div><small>VALLEY OF ELAH · 1 SAMUEL 17</small><h1>Goliath’s Punch-Out</h1></div><time id="clock">1:00</time></header><section><canvas aria-label="David stands at the lower left. Watch Goliath lower his shield and lean forward."></canvas><div id="story-comet" hidden><span></span><small></small></div><aside><article><img class="intro-poster" src="intro-poster.webp" width="1024" height="1536" alt="David faces the armored giant in the Valley of Elah."><small>1 SAMUEL 17</small><h2 id="title">Goliath’s Punch-Out</h2><p id="intro">Survive the rush. Shoot down spears. Three hits cost all three hearts. When the shield drops, hold or touch Goliath’s forehead and release.</p><button id="go">Enter the valley</button></article></aside></section><footer><div class="sling-status"><span id="sling-state">Ready</span><div id="msg" role="status">Five smooth stones from the brook.</div></div><p class="hint"><span class="touch-hint">Touch your target to aim. Lift to throw.</span><span class="mouse-hint">Hold over your target, then release.</span></p></footer><div class="result-poster" id="victory-poster" role="region" aria-label="Victory in the Valley of Elah">
 <img width="1024" height="1536" src="ending-poster.webp" alt="David stands over the fallen Goliath with his sword lowered as Israel pursues the fleeing Philistines.">
 <nav aria-label="Victory actions"><a href="/">Return to Bible Bucket</a><button type="button" id="replay">Play again</button></nav>
+</div><div class="result-poster" id="loss-poster" role="region" aria-label="Defeat in the Valley of Elah">
+<img width="1024" height="1536" src="loss-poster.webp" alt="The duel ends in defeat, with Goliath’s oversized spear lying flat on the dirt.">
+<nav aria-label="Defeat actions"><a href="/">Return to BibleBucket</a><button type="button" id="loss-replay">Replay Goliath’s Punch-Out</button></nav>
 </div></main>
 <script src="boss.js?v=indigo-storm-1"></script>
 <script>
@@ -298,7 +302,14 @@ function figures(g,moment){
   ctx.restore();
 }
 function point(v,a){return {x:origin.x+v.vx*a,y:origin.y+v.vy*a+gravity*a*a/2}}
-function end(win){spear=spin=bounce=null;windup=false;active=false;stones.length=0;drag=null;$('aside').hidden=false;$('#title').textContent=win?'The giant falls':hearts===0?'David falls':'Goliath reached David';$('#intro').textContent=win?'Your stone struck Goliath’s forehead while his shield was down.':hearts===0?'Three spears struck David. Shoot the next spear out of the air before it reaches him.':'Goliath crossed the valley and closed to sword’s reach. On your next run, lead his forehead as his shield drops.';$('#go').textContent='Play again';msg.textContent=win?'Forehead hit':hearts===0?'Three spear hits':'Goliath reached you'}
+function end(){
+  spear=spin=bounce=null;windup=false;active=false;stones.length=0;
+  if(drag&&canvas.hasPointerCapture(drag.id))canvas.releasePointerCapture(drag.id);
+  drag=null;
+  $('#loss-poster').setAttribute('aria-label',hearts===0?'Defeat: three spears struck David':'Defeat: Goliath reached David');
+  $('main').classList.add('ending','lost');
+  $('#loss-replay').focus();
+}
 function feedback(s){msg.textContent=s;lastFeedback=t}
 function advanceStone(stone,g){
   const age=Math.max(0,t-stone.at);
@@ -349,7 +360,7 @@ function duelView(bounds){
   const scale=Math.min(bounds.width/360,bounds.height/400);
   return {scale,extraHeight:bounds.height/scale-400,x:(bounds.width-360*scale)/2,y:(bounds.height-400*scale)*365/400};
 }
-function frame(now){if($('main').matches('.opening,.ending')){requestAnimationFrame(frame);return}if(active)t=Math.min(60,(now-start)/1000);const left=Math.max(0,60-Math.floor(t));$('#clock').textContent=left===60?'1:00':'0:'+String(left).padStart(2,'0');if(active&&t>=60)end(false);
+function frame(now){if($('main').matches('.opening,.ending')){requestAnimationFrame(frame);return}if(active)t=Math.min(60,(now-start)/1000);const left=Math.max(0,60-Math.floor(t));$('#clock').textContent=left===60?'1:00':'0:'+String(left).padStart(2,'0');if(active&&t>=60){end();requestAnimationFrame(frame);return}
 const r=canvas.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),w=Math.round(r.width*d),h=Math.round(r.height*d);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}ctx.setTransform(w/360,0,0,h/400,0,0);scene();drawOpeningStorm();drawSkyStars(r,now);
 const moment=victoryAt===null?null:Math.max(0,(now-victoryAt)/1000);
 const view=duelView(r);
@@ -374,7 +385,7 @@ drawCombat();
 if(drag){for(let i=1;i<=34;i++){let p=point(drag,i*(drag.flight||1.36)/34);oval(p.x,p.y,1.8,1.8,'#ffffdd')}}
 if(active&&!windup&&Math.floor(t/7)!==lastTaunt&&t-lastFeedback>2){lastTaunt=Math.floor(t/7);msg.textContent=['Goliath calls, “Choose a man!”','“Am I a dog?” Goliath jeers.','Goliath calls, “Come to me!”'][lastTaunt%3]}
 updateStory();requestAnimationFrame(frame)}
-$('#replay').onclick=$('#go').onclick=()=>{$('main').classList.remove('opening','ending');victoryAt=null;t=0;resetFight();start=performance.now();active=true;drag=null;stones.length=0;lastThrow=-Infinity;lastTaunt=-1;lastFeedback=-10;$('aside').hidden=true};
+$('#loss-replay').onclick=$('#replay').onclick=$('#go').onclick=()=>{$('main').classList.remove('opening','ending','lost');victoryAt=null;t=0;resetFight();start=performance.now();active=true;drag=null;stones.length=0;lastThrow=-Infinity;lastTaunt=-1;lastFeedback=-10;$('aside').hidden=true};
 function aim(e){const scale=1/duelView(canvas.getBoundingClientRect()).scale;drag.vx=Math.max(-35,Math.min(335,(drag.x-e.clientX)*scale*3.8));drag.vy=Math.max(-410,Math.min(0,(drag.y-e.clientY)*scale*4.7))}
 function aimAtTarget(e){
   const bounds=canvas.getBoundingClientRect();
