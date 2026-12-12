@@ -85,11 +85,56 @@ function drawDavid(){
   drawArmLayer(foreDavidArt,elbow,hand,31,7,-13,48);
 }
 
+const crowdArt=new Image();
+let victoryAt=null;
+function beginVictory(){
+  victoryAt=performance.now();
+  active=false;
+  if(drag&&canvas.hasPointerCapture(drag.id))canvas.releasePointerCapture(drag.id);
+  drag=null;
+  stones.length=0;
+  spear=spin=bounce=null;
+  windup=false;
+  msg.textContent='Forehead hit';
+}
+function drawCrowds(moment){
+  if(!crowdArt.naturalWidth)return;
+  const quiet=reducedStorm.matches;
+  for(let side=0;side<2;side++){
+    for(let layer=0;layer<2;layer++){
+      const width=112,height=70;
+      const x=side?360-width+4:-4;
+      const y=side?108:103;
+      const phase=t+side*2.8+layer*1.6;
+      const idle=quiet?0:Math.sin(Math.min(1,(phase%5)/1.4)*Math.PI)**2;
+      let lift=0,lean=idle*(side ? .023 : -.009);
+      let shift=0;
+      if(moment!==null){
+        const age=Math.max(0,moment-.35-side*.12-layer*.17);
+        const ease=quiet?1:Math.min(1,age/.35);
+        if(side){
+          shift=ease*(layer?4:2);
+          lean=ease*(layer ? .10 : .055);
+          lift=-ease*1.5;
+        }else{
+          lift=ease*(quiet?2:2+3*Math.sin(age*5.8)**2);
+          lean=-ease*.035;
+        }
+      }
+      ctx.save();
+      ctx.translate(x+width/2+shift,y+height-lift);
+      ctx.rotate(lean);
+      ctx.globalAlpha=.91;
+      ctx.drawImage(crowdArt,layer*640,side*400,640,400,-width/2,-height,width,height);
+      ctx.restore();
+    }
+  }
+}
 async function loadGoliath(){
   const button=$('#go');
   button.disabled=true;
   try {
-    const parts=[[davidArt,'david-shepherd.png'],[upperDavidArt,'david-upper-arm.png'],[foreDavidArt,'david-forearm.png'],[slingArt,'david-sling.png'],[bodyArt,'champion-torso.png'],[upperArmArt,'goliath-upper-arm.png'],[forearmArt,'goliath-forearm.png'],[spearArt,'champion-spear.png'],[scabbardArt,'champion-scabbard.png'],[throwingArmArt,'champion-throwing-arm.png'],[shieldArt,'goliath-shield.png']];
+    const parts=[[crowdArt,'slope-crowds.webp'],[davidArt,'david-shepherd.png'],[upperDavidArt,'david-upper-arm.png'],[foreDavidArt,'david-forearm.png'],[slingArt,'david-sling.png'],[bodyArt,'champion-torso.png'],[upperArmArt,'goliath-upper-arm.png'],[forearmArt,'goliath-forearm.png'],[spearArt,'champion-spear.png'],[scabbardArt,'champion-scabbard.png'],[throwingArmArt,'champion-throwing-arm.png'],[shieldArt,'goliath-shield.png']];
     await Promise.all(parts.map(async ([image,file])=>{image.src=file;await image.decode()}));
     const mask=document.createElement('canvas');
     mask.width=shieldArt.naturalWidth;mask.height=shieldArt.naturalHeight;
@@ -165,10 +210,17 @@ function drawShieldArm(g){
   drawArmLayer(upperArmArt,shoulder,elbow,24,28,20,117);
   drawArmLayer(forearmArt,elbow,grip,36,27,40,102);
 }
-function figures(g){
+function figures(g,moment){
   ctx.save();ctx.translate(g.x,g.y);ctx.scale(g.s,g.s);
   if(shieldPixels){
     oval(0,0,29,4,'rgba(48,38,30,.26)');
+    if(moment!==null){
+      // Pitch forward toward David, foreshortening the body as it meets the ground.
+      const progress=reducedStorm.matches?1:Math.min(1,moment/1.05)**1.8;
+      const reach=Math.min(1,(g.x-12)/(130*g.s));
+      ctx.scale(1-progress*(1-reach),1-.49*progress);
+      ctx.rotate(-1.49*progress);
+    }
     ctx.drawImage(bodyArt,g.sway-44,g.rise-128,85.33,128);
     drawWeapon(g);
     drawShieldArm(g);
@@ -196,7 +248,7 @@ function advanceStone(stone,g){
     if(shieldCovers(g,x,y))blockStone(p);
     else if(aboveRim<0&&(dx/5)**2+(aboveRim/5)**2<=1)feedback('Helmet hit · The stone glanced off the bronze.');
     else if(g.lowered>0&&(dx*fighterScale/19)**2+(dy*fighterScale/14)**2<=1&&
-      !shieldCovers(g,g.browX+Math.max(-5,Math.min(5,dx)),g.browY+Math.max(-2,Math.min(2,dy))))end(true);
+      !shieldCovers(g,g.browX+Math.max(-5,Math.min(5,dx)),g.browY+Math.max(-2,Math.min(2,dy))))beginVictory();
     else if(p.y>390||p.x>365||p.x<0)feedback('Miss · The stone sailed clear.');
     else continue;
     return false;
@@ -230,7 +282,11 @@ function updateStory(){
   comet.style.transform='translateX('+x+'px)';
 }
 function frame(now){if(active)t=Math.min(60,(now-start)/1000);const left=Math.max(0,60-Math.floor(t));$('#clock').textContent=left===60?'1:00':'0:'+String(left).padStart(2,'0');if(active&&t>=60)end(false);
-const r=canvas.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),w=Math.round(r.width*d),h=Math.round(r.height*d);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}ctx.setTransform(w/360,0,0,h/400,0,0);scene();drawOpeningStorm();drawCaptain();const g=giant();prepareAttack(g);figures(g);
+const r=canvas.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),w=Math.round(r.width*d),h=Math.round(r.height*d);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}ctx.setTransform(w/360,0,0,h/400,0,0);scene();drawOpeningStorm();
+const moment=victoryAt===null?null:Math.max(0,(now-victoryAt)/1000);
+drawCrowds(moment);drawCaptain();
+const g=giant();prepareAttack(g);figures(g,moment);
+if(moment!==null&&moment>=5&&$('aside').hidden)end(true);
 for(let i=0;i<stones.length;){
   if(advanceStone(stones[i],g))i++;else stones.splice(i,1);
 }
@@ -238,7 +294,7 @@ drawCombat();
 if(drag){for(let i=1;i<=34;i++){let p=point(drag,i*(drag.flight||1.36)/34);oval(p.x,p.y,1.8,1.8,'#ffffdd')}}
 if(active&&!windup&&Math.floor(t/7)!==lastTaunt&&t-lastFeedback>2){lastTaunt=Math.floor(t/7);msg.textContent=['Goliath calls, “Choose a man!”','“Am I a dog?” Goliath jeers.','Goliath calls, “Come to me!”'][lastTaunt%3]}
 updateStory();requestAnimationFrame(frame)}
-$('#go').onclick=()=>{t=0;resetFight();start=performance.now();active=true;drag=null;stones.length=0;lastThrow=-Infinity;lastTaunt=-1;lastFeedback=-10;$('aside').hidden=true};
+$('#go').onclick=()=>{victoryAt=null;t=0;resetFight();start=performance.now();active=true;drag=null;stones.length=0;lastThrow=-Infinity;lastTaunt=-1;lastFeedback=-10;$('aside').hidden=true};
 function aim(e){const scale=360/canvas.clientWidth;drag.vx=Math.max(-35,Math.min(335,(drag.x-e.clientX)*scale*3.8));drag.vy=Math.max(-410,Math.min(0,(drag.y-e.clientY)*scale*4.7))}
 function aimAtTarget(e){
   const bounds=canvas.getBoundingClientRect();
