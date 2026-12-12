@@ -26,6 +26,28 @@ function poly(color,...points){ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(..
 function oval(x,y,rx,ry,color){ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill()}
 function line(x,y,u,v,color,w){ctx.strokeStyle=color;ctx.lineWidth=w;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.stroke()}
 const landscape=new Image();landscape.src="valley-of-elah-storm-study.jpg";
+// Star coordinates follow the valley painting through its centered cover crop.
+const skyStars=[
+  [.43,.072,.82],[.62,.105,.73],[.83,.053,.86],[.76,.151,.65],
+  [.34,.18,.68],[.54,.204,.86],[.90,.205,.72],[.68,.244,.82],
+  [.52,.126,.98,6.8,1.2],[.80,.216,.94,8.3,3.7],[.42,.237,.92,9.6,.5]
+];
+function drawSkyStars(bounds,now){
+  if(!landscape.naturalWidth||!bounds.width||!bounds.height)return;
+  const cover=Math.max(bounds.width/landscape.naturalWidth,bounds.height/landscape.naturalHeight);
+  const width=landscape.naturalWidth*cover,height=landscape.naturalHeight*cover;
+  ctx.save();
+  ctx.fillStyle='#e4e5d9';
+  for(const [u,v,radius,period,phase] of skyStars){
+    const x=bounds.width/2+(u-.5)*width,y=bounds.height/2+(v-.5)*height;
+    if(y<0||y>bounds.height*.30||x<0||x>bounds.width)continue;
+    ctx.globalAlpha=period&&!reducedStorm.matches ? .61+.18*Math.sin(now*.001*2*Math.PI/period+phase) : .62;
+    ctx.beginPath();
+    ctx.ellipse(x*360/bounds.width,y*400/bounds.height,radius*360/bounds.width,radius*400/bounds.height,0,0,2*Math.PI);
+    ctx.fill();
+  }
+  ctx.restore();
+}
 function scene(){
 if(landscape.naturalWidth){ctx.clearRect(0,0,360,400);return}
 const sky=ctx.createLinearGradient(0,0,0,360);sky.addColorStop(0,'#819da4');sky.addColorStop(.55,'#ffdab0');sky.addColorStop(1,'#b8895e');ctx.fillStyle=sky;ctx.fillRect(0,0,360,400);
@@ -303,7 +325,7 @@ function updateStory(){
   comet.style.transform='translateX('+x+'px)';
 }
 function frame(now){if(active)t=Math.min(60,(now-start)/1000);const left=Math.max(0,60-Math.floor(t));$('#clock').textContent=left===60?'1:00':'0:'+String(left).padStart(2,'0');if(active&&t>=60)end(false);
-const r=canvas.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),w=Math.round(r.width*d),h=Math.round(r.height*d);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}ctx.setTransform(w/360,0,0,h/400,0,0);scene();drawOpeningStorm();
+const r=canvas.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),w=Math.round(r.width*d),h=Math.round(r.height*d);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}ctx.setTransform(w/360,0,0,h/400,0,0);scene();drawSkyStars(r,now);drawOpeningStorm();
 const moment=victoryAt===null?null:Math.max(0,(now-victoryAt)/1000);
 drawCrowds(moment);drawCaptain();
 const g=giant();prepareAttack(g);figures(g,moment);
