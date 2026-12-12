@@ -2,13 +2,14 @@
 const spearArt=new Image(), scabbardArt=new Image(), throwingArmArt=new Image();
 const flightTime=2.4;
 const openingThrows=[{start:1,warning:1.9},{start:8,warning:1.2}];
+let thunderPlayed=false;
 let throwsReleased=0;
 function windupDuration(){return openingThrows[throwsReleased]?.warning??1.65}
 const davidTarget={x:48,y:328};
 let hearts=3, nextWindup=openingThrows[0].start, windup=false, spear=null, spin=null, bounce=null, hurtAt=-10, audioContext;
 
 function resetFight(){
-  throwsReleased=0;hearts=3;nextWindup=openingThrows[0].start;windup=false;spear=spin=bounce=null;hurtAt=-10;
+  thunderPlayed=false;throwsReleased=0;hearts=3;nextWindup=openingThrows[0].start;windup=false;spear=spin=bounce=null;hurtAt=-10;
   try {
     const Audio=window.AudioContext||window.webkitAudioContext;
     if(Audio){audioContext??=new Audio();audioContext.resume().catch(()=>{});}
@@ -103,14 +104,32 @@ function drawCombat(){
   ctx.restore();
 }
 
+function rollThunder(){
+  if(!audioContext||audioContext.state!=='running')return;
+  const now=audioContext.currentTime, duration=3;
+  const buffer=audioContext.createBuffer(1,Math.ceil(audioContext.sampleRate*duration),audioContext.sampleRate);
+  const samples=buffer.getChannelData(0);
+  for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;
+  const rumble=audioContext.createBufferSource(),filter=audioContext.createBiquadFilter(),gain=audioContext.createGain();
+  rumble.buffer=buffer;filter.type='lowpass';filter.frequency.setValueAtTime(420,now);
+  filter.frequency.exponentialRampToValueAtTime(95,now+duration);
+  gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.38,now+.22);
+  gain.gain.exponentialRampToValueAtTime(.11,now+.85);gain.gain.linearRampToValueAtTime(.23,now+1.3);
+  gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+  rumble.connect(filter);filter.connect(gain);gain.connect(audioContext.destination);rumble.start(now);
+}
 const reducedStorm=matchMedia('(prefers-reduced-motion: reduce)');
 const stormStrikes=[
-  {at:.65,x:44,y:12,lean:1}, {at:3.8,x:300,y:3,lean:-1},
+  {at:.45,x:272,y:0,lean:-1}, {at:3.8,x:300,y:3,lean:-1},
   {at:6.7,x:102,y:0,lean:1}, {at:10.4,x:260,y:4,lean:-1},
   {at:13.55,x:65,y:9,lean:1}
 ];
 function drawOpeningStorm(){
   if(!active||t>=firstOpening)return;
+  if(!thunderPlayed&&t>=.82&&t<2&&audioContext?.state==='running'){
+    thunderPlayed=true;
+    try {rollThunder()}catch {}
+  }
   ctx.save();
   if(reducedStorm.matches){
     const glow=ctx.createRadialGradient(110,5,0,110,5,82);
@@ -119,7 +138,13 @@ function drawOpeningStorm(){
   }else{
     for(const strike of stormStrikes){
       const age=t-strike.at;if(age<0||age>=.85)continue;
-      ctx.translate(strike.x,strike.y);ctx.scale(strike.lean,1);
+      if(strike===stormStrikes[0]){
+        // Light the cloud bank behind the champion; figures and sights draw afterward.
+        const g=giant(), glow=ctx.createRadialGradient(g.x,110,5,g.x,110,94);
+        glow.addColorStop(0,'rgba(203,220,255,.58)');glow.addColorStop(1,'rgba(185,207,248,0)');
+        ctx.globalAlpha=Math.min(1,age/.16)*(1-age/.85);ctx.fillStyle=glow;ctx.fillRect(g.x-95,15,190,190);
+      }
+      ctx.translate(strike.x,strike.y);ctx.scale(strike.lean,strike===stormStrikes[0]?1.8:1);
       ctx.globalAlpha=Math.min(1,age/.14)*(1-age/.85);
       ctx.shadowColor='#a7c5ff';ctx.shadowBlur=7;ctx.strokeStyle='#e2eaff';ctx.lineWidth=2.4;
       ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(14,16);ctx.lineTo(7,22);

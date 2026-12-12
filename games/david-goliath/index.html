@@ -8,13 +8,14 @@
 canvas{touch-action:none;user-select:none;background:url("./valley-of-elah-storm-study.jpg") center/cover no-repeat}
 @media(pointer:fine){canvas{cursor:crosshair}.touch-hint{display:none}.mouse-hint{display:inline}}
 @media(max-width:520px),(max-height:600px){aside{align-content:end;padding:10px;background:transparent}article{padding:12px 16px;max-height:100%;overflow:auto}article h2{font-size:24px;margin:3px 0}article p{font-size:14px;margin:6px 0 10px}}
+.sling-status{display:flex;align-items:baseline;gap:.65rem}#sling-state{flex:none;color:#edc982;font-weight:700;font-size:.85rem}
 </style>
-<main><header><div><small>VALLEY OF ELAH · 1 SAMUEL 17</small><h1>David &amp; Goliath</h1></div><time id="clock">1:00</time></header><section><canvas aria-label="David stands at the lower left. Watch Goliath lower his shield and lean forward."></canvas><aside><article><small>1 SAMUEL 17</small><h2 id="title">Face the giant</h2><p id="intro">Survive the opening spear rush. When his shield drops, aim for his forehead. When he draws back, shoot the flying spear. Three hits cost David the duel. Hold your target to aim and release to throw.</p><button id="go">Enter the valley</button></article></aside></section><footer><div id="msg" role="status">Five smooth stones from the brook.</div><p class="hint"><span class="touch-hint">Touch your target to aim. Lift to throw.</span><span class="mouse-hint">Hold over your target, then release.</span></p></footer></main>
-<script src="boss.js"></script>
+<main><header><div><small>VALLEY OF ELAH · 1 SAMUEL 17</small><h1>David &amp; Goliath</h1></div><time id="clock">1:00</time></header><section><canvas aria-label="David stands at the lower left. Watch Goliath lower his shield and lean forward."></canvas><aside><article><small>1 SAMUEL 17</small><h2 id="title">Face the giant</h2><p id="intro">Survive the opening spear rush. When his shield drops, aim for his forehead. When he draws back, shoot the flying spear. Three hits cost David the duel. Hold your target to aim and release to throw.</p><button id="go">Enter the valley</button></article></aside></section><footer><div class="sling-status"><span id="sling-state">Ready</span><div id="msg" role="status">Five smooth stones from the brook.</div></div><p class="hint"><span class="touch-hint">Touch your target to aim. Lift to throw.</span><span class="mouse-hint">Hold over your target, then release.</span></p></footer></main>
+<script src="boss.js?v=b0ded71769f2"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s),canvas=$('canvas'),ctx=canvas.getContext('2d'),msg=$('#msg');
-let active=false,start=0,t=0,drag=null,shot=null,lastTaunt=-1,lastFeedback=-10;
+let active=false,start=0,t=0,drag=null,lastTaunt=-1,lastFeedback=-10;
 const origin={x:66,y:318},gravity=245;
 function poly(color,...points){ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(...points[0]);for(const point of points.slice(1))ctx.lineTo(...point);ctx.closePath();ctx.fill()}
 function oval(x,y,rx,ry,color){ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill()}
@@ -33,11 +34,46 @@ const upperArmArt=new Image(), forearmArt=new Image();
 const bodyArt=new Image(), shieldArt=new Image();
 const shieldWidth=40, shieldHeight=88;
 let shieldPixels;
+const davidArt=new Image(), upperDavidArt=new Image(), foreDavidArt=new Image(), slingArt=new Image();
+const reloadSeconds=.75;
+let lastThrow=-Infinity;
+const stones=[];
+const slingState=$('#sling-state');
+// Each pose locates the hand in the same field coordinates as David and the stones.
+// The leather cradle folds against the pouch, opens, and circles over his shoulder.
+const slingPoses=[
+  [0,58,304,-1.6,1], [.21,57,318,.15,.22], [.31,58,319,.05,.18],
+  [.43,34,318,1.1,.75], [.55,30,300,2.5,1], [.65,41,289,4.0,1],
+  [.75,55,301,5.71,1]
+];
+function drawDavid(){
+  if(!davidArt.naturalWidth||!slingArt.naturalWidth||!upperDavidArt.naturalWidth||!foreDavidArt.naturalWidth)return;
+  const age=Math.min(reloadSeconds,Math.max(0,t-lastThrow));
+  const ready=age>=reloadSeconds;
+  const label=ready?'Ready':'Loading';
+  if(slingState.textContent!==label)slingState.textContent=label;
+  ctx.drawImage(davidArt,24,278,58,87);
+  const next=slingPoses.findIndex((pose,i)=>i>0&&age<=pose[0]);
+  const a=slingPoses[next-1],b=slingPoses[next];
+  const u=(age-a[0])/(b[0]-a[0]),ease=u*u*(3-2*u);
+  const blend=i=>a[i]+(b[i]-a[i])*ease;
+  const hand={x:blend(1),y:blend(2)}, shoulder={x:41.4,y:305.6};
+  const dx=hand.x-shoulder.x,dy=hand.y-shoulder.y,reach=Math.hypot(dx,dy);
+  const bend=Math.sqrt(Math.max(1,11*11-reach*reach/4));
+  const elbow={x:shoulder.x+dx/2-dy*bend/reach,y:shoulder.y+dy/2+dx*bend/reach};
+  ctx.save();ctx.translate(hand.x,hand.y);ctx.rotate(blend(3));ctx.scale(1,blend(4));
+  ctx.drawImage(slingArt,-5,0,9,21);
+  if(age>=.25)oval(-.5,19.5,2.3,1.6,'#77766c');
+  ctx.restore();
+  drawArmLayer(upperDavidArt,shoulder,elbow,32,7,-23,47);
+  drawArmLayer(foreDavidArt,elbow,hand,31,7,-13,48);
+}
+
 async function loadGoliath(){
   const button=$('#go');
   button.disabled=true;
   try {
-    const parts=[[bodyArt,'champion-torso.png'],[upperArmArt,'goliath-upper-arm.png'],[forearmArt,'goliath-forearm.png'],[spearArt,'champion-spear.png'],[scabbardArt,'champion-scabbard.png'],[throwingArmArt,'champion-throwing-arm.png'],[shieldArt,'goliath-shield.png']];
+    const parts=[[davidArt,'david-shepherd.png'],[upperDavidArt,'david-upper-arm.png'],[foreDavidArt,'david-forearm.png'],[slingArt,'david-sling.png'],[bodyArt,'champion-torso.png'],[upperArmArt,'goliath-upper-arm.png'],[forearmArt,'goliath-forearm.png'],[spearArt,'champion-spear.png'],[scabbardArt,'champion-scabbard.png'],[throwingArmArt,'champion-throwing-arm.png'],[shieldArt,'goliath-shield.png']];
     await Promise.all(parts.map(async ([image,file])=>{image.src=file;await image.decode()}));
     const mask=document.createElement('canvas');
     mask.width=shieldArt.naturalWidth;mask.height=shieldArt.naturalHeight;
@@ -56,11 +92,11 @@ const captainArt=new Image();
 captainArt.src='../jesus-birth-2/captain-orbs.png';
 function drawCaptain(){
   const run=t-captainCrossing;
-  if(!active||run<0||run>=3||!captainArt.naturalWidth)return;
+  if(!active||run<0||run>=4.5||!captainArt.naturalWidth)return;
   const stride=Math.abs(Math.sin(run*11));
-  const height=28+stride;
+  const height=2*(28+stride);
   const width=height*captainArt.naturalWidth/captainArt.naturalHeight;
-  const x=360-(360+width)*run/3;
+  const x=360-(360+width)*run/4.5;
   ctx.drawImage(captainArt,x,236-height-3*stride,width,height);
 }
 function giant(){
@@ -121,26 +157,39 @@ function figures(g){
     ctx.drawImage(shieldArt,g.shieldX-shieldWidth/2,g.shieldY-shieldHeight/2,shieldWidth,shieldHeight);
   }
   ctx.restore();
-line(44,349,39,364,'#583e30',5);line(52,349,55,362,'#583e30',5);poly('#ded0a7',[43,327],[53,325],[60,350],[36,350]);poly('#526d72',[42,327],[49,327],[55,348],[47,353]);oval(48,320,7,9,'#b18560');poly('#46382f',[40,322],[39,315],[43,310],[51,310],[56,316],[48,315],[44,322]);line(51,331,65,319,'#b78b65',4);line(65,319,73,312,'#5b493a',1.5)}
+  drawDavid();
+}
 function point(v,a){return {x:origin.x+v.vx*a,y:origin.y+v.vy*a+gravity*a*a/2}}
-function end(win){spear=spin=bounce=null;windup=false;active=false;shot=drag=null;$('aside').hidden=false;$('#title').textContent=win?'The giant falls':hearts===0?'David falls':'Goliath reached David';$('#intro').textContent=win?'Your stone struck Goliath’s forehead while his shield was down.':hearts===0?'Three spears struck David. Shoot the next spear out of the air before it reaches him.':'Goliath crossed the valley and closed to sword’s reach. On your next run, lead his forehead as his shield drops.';$('#go').textContent='Play again';msg.textContent=win?'Forehead hit':hearts===0?'Three spear hits':'Goliath reached you'}
-function feedback(s){msg.textContent=s;lastFeedback=t;shot=null}
+function end(win){spear=spin=bounce=null;windup=false;active=false;stones.length=0;drag=null;$('aside').hidden=false;$('#title').textContent=win?'The giant falls':hearts===0?'David falls':'Goliath reached David';$('#intro').textContent=win?'Your stone struck Goliath’s forehead while his shield was down.':hearts===0?'Three spears struck David. Shoot the next spear out of the air before it reaches him.':'Goliath crossed the valley and closed to sword’s reach. On your next run, lead his forehead as his shield drops.';$('#go').textContent='Play again';msg.textContent=win?'Forehead hit':hearts===0?'Three spear hits':'Goliath reached you'}
+function feedback(s){msg.textContent=s;lastFeedback=t}
+function advanceStone(stone,g){
+  const age=Math.max(0,t-stone.at);
+  for(let step=stone.prev;step<=age+.005;step+=.005){
+    const elapsed=Math.min(step,age),p=point(stone,elapsed);
+    const x=(p.x-g.x)/g.s,y=(p.y-g.y)/g.s;
+    const dx=x-g.browX,dy=y-g.browY,aboveRim=dy-g.brim;
+    if(intercept(p,stone.at+elapsed))return false;
+    if(shieldCovers(g,x,y))blockStone(p);
+    else if(aboveRim<0&&(dx/5)**2+(aboveRim/5)**2<=1)feedback('Helmet hit · The stone glanced off the bronze.');
+    else if(t>=firstOpening&&(dx/19)**2+(dy/14)**2<=1&&!shieldCovers(g,g.browX,g.browY))end(true);
+    else if(p.y>390||p.x>365||p.x<0)feedback('Miss · The stone sailed clear.');
+    else continue;
+    return false;
+  }
+  stone.prev=age;
+  const p=point(stone,age);oval(p.x,p.y,4,4,'#353531');oval(p.x-1,p.y-1,1.5,1,'#ded7be');
+  return true;
+}
 function frame(now){if(active)t=Math.min(60,(now-start)/1000);const left=Math.max(0,60-Math.floor(t));$('#clock').textContent=left===60?'1:00':'0:'+String(left).padStart(2,'0');if(active&&t>=60)end(false);
 const r=canvas.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),w=Math.round(r.width*d),h=Math.round(r.height*d);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}ctx.setTransform(w/360,0,0,h/400,0,0);scene();drawOpeningStorm();drawCaptain();const g=giant();prepareAttack(g);figures(g);
-if(shot){const a=t-shot.at;for(let i=shot.prev;i<=a+.005&&shot;i+=.005){const p=point(shot,Math.min(i,a)),x=(p.x-g.x)/g.s,y=(p.y-g.y)/g.s;
-const dx=x-g.browX,dy=y-g.browY,aboveRim=dy-g.brim;
-if(intercept(p,shot.at+Math.min(i,a)))break;
-if(shieldCovers(g,x,y))
-  blockStone(p);
-else if(aboveRim<0 && (dx/5)**2+(aboveRim/5)**2<=1)feedback('Helmet hit · The stone glanced off the bronze.');
-else if(t>=firstOpening && (dx/19)**2+(dy/14)**2<=1 && !shieldCovers(g,g.browX,g.browY))end(true);
-else if(p.y>390||p.x>365||p.x<0)feedback('Miss · The stone sailed clear.')}
-if(shot){shot.prev=a;const p=point(shot,a);oval(p.x,p.y,4,4,'#353531');oval(p.x-1,p.y-1,1.5,1,'#ded7be')}}
+for(let i=0;i<stones.length;){
+  if(advanceStone(stones[i],g))i++;else stones.splice(i,1);
+}
 drawCombat();
 if(drag){for(let i=1;i<=34;i++){let p=point(drag,i*(drag.flight||1.36)/34);oval(p.x,p.y,1.8,1.8,'#ffffdd')}}
 if(active&&!windup&&Math.floor(t/7)!==lastTaunt&&t-lastFeedback>2){lastTaunt=Math.floor(t/7);msg.textContent=['Goliath calls, “Choose a man!”','“Am I a dog?” Goliath jeers.','Goliath calls, “Come to me!”'][lastTaunt%3]}
 requestAnimationFrame(frame)}
-$('#go').onclick=()=>{t=0;resetFight();start=performance.now();active=true;drag=shot=null;lastTaunt=-1;lastFeedback=-10;$('aside').hidden=true};
+$('#go').onclick=()=>{t=0;resetFight();start=performance.now();active=true;drag=null;stones.length=0;lastThrow=-Infinity;lastTaunt=-1;lastFeedback=-10;$('aside').hidden=true};
 function aim(e){const scale=360/canvas.clientWidth;drag.vx=Math.max(-35,Math.min(335,(drag.x-e.clientX)*scale*3.8));drag.vy=Math.max(-410,Math.min(0,(drag.y-e.clientY)*scale*4.7))}
 function aimAtTarget(e){
   const bounds=canvas.getBoundingClientRect();
@@ -156,7 +205,7 @@ function updateAim(e){
   if(drag.pullback){drag.flight=0;aim(e)}else aimAtTarget(e);
 }
 canvas.onpointerdown=e=>{
-  if(!active||drag||shot||e.button!==0)return;
+  if(!active||drag||e.button!==0)return;
   const bounds=canvas.getBoundingClientRect();
   drag={id:e.pointerId,x:e.clientX,y:e.clientY,pullback:false,
     canPull:e.pointerType!=='mouse' && e.clientY>=bounds.top+bounds.height*2/3};
@@ -169,7 +218,14 @@ canvas.onpointermove=e=>{
 canvas.onpointerup=e=>{
   if(drag?.id!==e.pointerId)return;
   updateAim(e);
-  if(!drag.pullback||Math.hypot(drag.vx,drag.vy)>18)shot={...drag,at:t,prev:0};
+  const released=(performance.now()-start)/1000;
+  if(released-lastThrow<reloadSeconds){
+    announce('Loading · Aim again when ready.');
+  }else if(released<60&&(!drag.pullback||Math.hypot(drag.vx,drag.vy)>18)){
+    lastThrow=released;
+    stones.push({...drag,at:released,prev:0});
+    slingState.textContent='Loading';
+  }
   drag=null;
 };
 canvas.onlostpointercapture=canvas.onpointercancel=e=>{if(drag?.id===e.pointerId)drag=null};
