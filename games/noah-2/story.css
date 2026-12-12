@@ -50,3 +50,26 @@ body:has(#intro:not([hidden])), .game-shell:has(#intro:not([hidden])) :is(.topba
   #intro .painted-intro img { max-height:none; }
   #intro .intro-copy { margin:22px 4px 12px; }
 }
+
+.game-shell:has(#intro:not([hidden])) > :is(.topbar,footer) { display:none; }
+#intro .intro-copy details { margin-top:8px; }
+#intro summary { padding:8px 0; color:#f1dcaf; cursor:pointer; }
+#intro summary:focus-visible { outline:2px solid #f9d68d; }
+@media (max-width:650px) {
+  #intro .intro-card { padding:6px 12px 12px; text-align:center; }
+  #intro .painted-intro img { max-height:clamp(120px,calc(100dvh - 245px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),540px); }
+  #intro .art-caption { padding:4px 0; font-size:14px; }
+  #intro .art-caption small { margin-top:1px; }
+  #intro .intro-copy { margin:3px auto 0; }
+  #intro h1 { font-size:30px; margin:0; }
+  #intro .subtitle { margin:3px 0 7px; }
+  #intro .intro-copy details { margin-top:2px; }
+}
+
+@media (max-width:650px) {
+  #intro .painted-intro { width:min(100%,calc((100dvh - 225px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * .66667)); margin:auto; }
+  #intro .painted-intro img { max-height:none; }
+  #intro .art-caption { position:absolute; z-index:2; inset:auto 0 0; padding:12px 5px 4px; background:linear-gradient(transparent,#101a2be6 45%); font-size:13px; }
+  #intro .quick-tip { margin:4px 0 8px; color:#f1dcaf; font-size:12px; }
+}
+#intro .quick-tip { color:#f1dcaf; }
