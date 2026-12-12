@@ -60,18 +60,8 @@ for(let i=0;i<69;i++){let x=(i*137)%365,y=207+(i*53)%191;line(x,y,x+3+(i%6),y-1,
 const upperArmArt=new Image(), forearmArt=new Image();
 const bodyArt=new Image(), shieldArt=new Image();
 const shieldWidth=40, shieldHeight=88;
-let shieldPixels,halfGuard=0;
-function measureHalfGuard(){
-  let best=0,error=Infinity;
-  for(let n=0;n<=100;n++){
-    const lower=n/100,pose={shieldX:-12+27*lower,shieldY:-93+48*lower};
-    let exposed=0;
-    for(let x=-10;x<=0;x++)for(let y=-123;y<=-119;y++)if(!shieldCovers(pose,x,y))exposed++;
-    const difference=Math.abs(exposed/55-.5);
-    if(difference<error){error=difference;best=lower}
-  }
-  return best;
-}
+let shieldPixels;
+const halfGuard=.36; // Phase two: the painted rim clears both eyes and covers the nose.
 const davidArt=new Image(), upperDavidArt=new Image(), foreDavidArt=new Image(), slingArt=new Image();
 const reloadSeconds=.75;
 let lastThrow=-Infinity;
@@ -178,7 +168,6 @@ async function loadGoliath(){
     const surface=mask.getContext('2d');
     surface.drawImage(shieldArt,0,0);
     shieldPixels=surface.getImageData(0,0,mask.width,mask.height).data;
-    halfGuard=measureHalfGuard();
     button.disabled=false;
   } catch {
     $('#intro').textContent='The character art could not load. Reload the page to enter the valley.';
