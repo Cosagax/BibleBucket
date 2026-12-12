@@ -149,7 +149,7 @@ async function loadGoliath(){
   const button=$('#go');
   button.disabled=true;
   try {
-    const parts=[[defeatedArt,'goliath-defeated.webp'],[crowdArt,'slope-crowds.webp?v=front-rank-contrast'],[davidArt,'david-shepherd.png'],[upperDavidArt,'david-upper-arm.png'],[foreDavidArt,'david-forearm.png'],[slingArt,'david-sling.png'],[bodyArt,'champion-torso.png'],[upperArmArt,'goliath-upper-arm.png'],[forearmArt,'goliath-forearm.png'],[spearArt,'champion-spear.png'],[scabbardArt,'champion-scabbard.png'],[throwingArmArt,'champion-throwing-arm.png'],[shieldArt,'goliath-shield.png']];
+    const parts=[[defeatedArt,'goliath-defeated.webp'],[crowdArt,'slope-crowds.webp?v=sunlit-front'],[davidArt,'david-shepherd.png'],[upperDavidArt,'david-upper-arm.png'],[foreDavidArt,'david-forearm.png'],[slingArt,'david-sling.png'],[bodyArt,'champion-torso.png'],[upperArmArt,'goliath-upper-arm.png'],[forearmArt,'goliath-forearm.png'],[spearArt,'champion-spear.png'],[scabbardArt,'champion-scabbard.png'],[throwingArmArt,'champion-throwing-arm.png'],[shieldArt,'goliath-shield.png']];
     await Promise.all(parts.map(async ([image,file])=>{image.src=file;await image.decode()}));
     const mask=document.createElement('canvas');
     mask.width=shieldArt.naturalWidth;mask.height=shieldArt.naturalHeight;
