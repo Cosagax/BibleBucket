@@ -9,8 +9,9 @@ canvas{touch-action:none;user-select:none;background:url("./valley-of-elah-storm
 @media(pointer:fine){canvas{cursor:crosshair}.touch-hint{display:none}.mouse-hint{display:inline}}
 @media(max-width:520px),(max-height:600px){aside{align-content:end;padding:10px;background:transparent}article{padding:12px 16px;max-height:100%;overflow:auto}article h2{font-size:24px;margin:3px 0}article p{font-size:14px;margin:6px 0 10px}}
 .sling-status{display:flex;align-items:baseline;gap:.65rem}#sling-state{flex:none;color:#edc982;font-weight:700;font-size:.85rem}
-#story-comet{position:absolute;top:3%;left:9%;max-width:78%;pointer-events:none;border-left:3px solid #ffe6a6;padding:5px 10px;border-radius:3px;background:#152333eb;color:#fff3cf;font:600 clamp(12px,3.5vw,16px)/1.2 Georgia}
+#story-comet{position:absolute;top:3%;left:0;width:max-content;max-width:52%;pointer-events:none;color:#fff3cf;text-shadow:0 1px 2px #17202a,0 0 3px #17202a;font:600 clamp(12px,3.5vw,16px)/1.2 Georgia}
 #story-comet small{display:block;margin-top:3px;font:10px system-ui;letter-spacing:.06em}
+#story-comet:after{content:"";position:absolute;right:100%;top:50%;width:5px;height:5px;border-radius:50%;background:#fff7d7;box-shadow:0 0 5px #ffd589;transform:translateY(-50%)}
 #story-comet:before{content:"";position:absolute;right:100%;top:50%;width:36px;height:2px;background:linear-gradient(90deg,transparent,#ffe9b4);transform:rotate(8deg)}
 </style>
 <main><header><div><small>VALLEY OF ELAH · 1 SAMUEL 17</small><h1>David &amp; Goliath</h1></div><time id="clock">1:00</time></header><section><canvas aria-label="David stands at the lower left. Watch Goliath lower his shield and lean forward."></canvas><div id="story-comet" hidden><span></span><small></small></div><aside><article><small>1 SAMUEL 17</small><h2 id="title">Face the giant</h2><p id="intro">Survive the opening spear rush. When his shield drops, aim for his forehead. When he draws back, shoot the flying spear. Three hits cost David the duel. Hold your target to aim and release to throw.</p><button id="go">Enter the valley</button></article></aside></section><footer><div class="sling-status"><span id="sling-state">Ready</span><div id="msg" role="status">Five smooth stones from the brook.</div></div><p class="hint"><span class="touch-hint">Touch your target to aim. Lift to throw.</span><span class="mouse-hint">Hold over your target, then release.</span></p></footer></main>
@@ -223,7 +224,10 @@ function updateStory(){
     comet.dataset.verse=beat[2];
   }
   comet.style.opacity=Math.min(1,age/.25,(duration-age)/.4);
-  comet.style.transform=reducedStorm.matches?'none':'translateX('+Math.round(24*age/duration)+'px)';
+  const fieldWidth=canvas.clientWidth, labelWidth=comet.offsetWidth;
+  const x=reducedStorm.matches ? (fieldWidth-labelWidth)/2
+    : (fieldWidth+labelWidth+36)*age/duration-labelWidth;
+  comet.style.transform='translateX('+x+'px)';
 }
 function frame(now){if(active)t=Math.min(60,(now-start)/1000);const left=Math.max(0,60-Math.floor(t));$('#clock').textContent=left===60?'1:00':'0:'+String(left).padStart(2,'0');if(active&&t>=60)end(false);
 const r=canvas.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),w=Math.round(r.width*d),h=Math.round(r.height*d);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}ctx.setTransform(w/360,0,0,h/400,0,0);scene();drawOpeningStorm();drawCaptain();const g=giant();prepareAttack(g);figures(g);
