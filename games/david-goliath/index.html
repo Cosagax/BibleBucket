@@ -68,8 +68,10 @@ function drawDiscardedArmor(bounds){
   const paintedWidth=landscape.naturalWidth*cover,paintedHeight=landscape.naturalHeight*cover;
   const width=Math.min(.135*paintedWidth,.14*bounds.width);
   const height=width*discardedArmor.naturalHeight/discardedArmor.naturalWidth;
-  const left=Math.max(1,(bounds.width-paintedWidth)/2+.012*paintedWidth);
-  const ground=Math.min(bounds.height-2,(bounds.height-paintedHeight)/2+.84*paintedHeight);
+  const view=duelView(bounds);
+  // The last heart is centered at world x=59; reserve its ink and a visible gutter.
+  const left=Math.max(view.x+74*view.scale,(bounds.width-paintedWidth)/2+.20*paintedWidth);
+  const ground=Math.min(bounds.height-2,(bounds.height-paintedHeight)/2+.90*paintedHeight);
   ctx.drawImage(discardedArmor,left*360/bounds.width,(ground-height)*400/bounds.height,
     width*360/bounds.width,height*400/bounds.height);
 }
