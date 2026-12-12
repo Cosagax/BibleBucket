@@ -27,7 +27,7 @@ canvas{touch-action:none;user-select:none;background:url("./valley-of-elah-storm
 @media(max-height:480px){.opening aside{align-content:start}.opening article{margin:auto}}
 </style>
 <main class="opening"><header><div><small>VALLEY OF ELAH · 1 SAMUEL 17</small><h1>Goliath’s Punch-Out</h1></div><time id="clock">1:00</time></header><section><canvas aria-label="David stands at the lower left. Watch Goliath lower his shield and lean forward."></canvas><div id="story-comet" hidden><span></span><small></small></div><aside><article><img class="intro-poster" src="intro-poster.webp" width="1024" height="1536" alt="David faces the armored giant in the Valley of Elah."><small>1 SAMUEL 17</small><h2 id="title">Goliath’s Punch-Out</h2><p id="intro">Survive the rush. Shoot down spears. Three hits cost all three hearts. When the shield drops, hold or touch Goliath’s forehead and release.</p><button id="go">Enter the valley</button></article></aside></section><footer><div class="sling-status"><span id="sling-state">Ready</span><div id="msg" role="status">Five smooth stones from the brook.</div></div><p class="hint"><span class="touch-hint">Touch your target to aim. Lift to throw.</span><span class="mouse-hint">Hold over your target, then release.</span></p></footer></main>
-<script src="boss.js?v=late-cadence-1"></script>
+<script src="boss.js?v=indigo-storm-1"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s),canvas=$('canvas'),ctx=canvas.getContext('2d'),msg=$('#msg');
@@ -239,6 +239,13 @@ function drawShieldArm(g){
   drawArmLayer(upperArmArt,shoulder,elbow,24,28,20,117);
   drawArmLayer(forearmArt,elbow,grip,36,27,40,102);
 }
+function drawBronze(image,x,y,w,h,light){
+  ctx.drawImage(image,x,y,w,h);
+  if(light>0){
+    ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=light;
+    ctx.drawImage(image,x,y,w,h);ctx.restore();
+  }
+}
 function figures(g,moment){
   ctx.save();ctx.translate(g.x,g.y);ctx.scale(g.s,g.s);
   if(shieldPixels){
@@ -255,10 +262,11 @@ function figures(g,moment){
         ctx.translate(3*recoil,0);
         ctx.scale(1+.024*recoil,1-.045*recoil);
       }
-      ctx.drawImage(bodyArt,g.sway-44,g.rise-128,85.33,128);
+      const light=bronzeReveal();
+      drawBronze(bodyArt,g.sway-44,g.rise-128,85.33,128,light);
       drawWeapon(g);
       drawShieldArm(g);
-      ctx.drawImage(shieldArt,g.shieldX-shieldWidth/2,g.shieldY-shieldHeight/2,shieldWidth,shieldHeight);
+      drawBronze(shieldArt,g.shieldX-shieldWidth/2,g.shieldY-shieldHeight/2,shieldWidth,shieldHeight,light);
     }
   }
   ctx.restore();
@@ -323,7 +331,7 @@ function duelView(bounds){
   return {scale,extraHeight:bounds.height/scale-400,x:(bounds.width-360*scale)/2,y:(bounds.height-400*scale)*365/400};
 }
 function frame(now){if($('main').classList.contains('opening')){requestAnimationFrame(frame);return}if(active)t=Math.min(60,(now-start)/1000);const left=Math.max(0,60-Math.floor(t));$('#clock').textContent=left===60?'1:00':'0:'+String(left).padStart(2,'0');if(active&&t>=60)end(false);
-const r=canvas.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),w=Math.round(r.width*d),h=Math.round(r.height*d);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}ctx.setTransform(w/360,0,0,h/400,0,0);scene();drawSkyStars(r,now);drawOpeningStorm();
+const r=canvas.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),w=Math.round(r.width*d),h=Math.round(r.height*d);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}ctx.setTransform(w/360,0,0,h/400,0,0);scene();drawOpeningStorm();drawSkyStars(r,now);
 const moment=victoryAt===null?null:Math.max(0,(now-victoryAt)/1000);
 const view=duelView(r);
 function setWorld(anchorY){

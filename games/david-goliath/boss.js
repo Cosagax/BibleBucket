@@ -137,6 +137,13 @@ const stormStrikes=[
   {at:6.7,x:102,y:0,lean:1}, {at:10.4,x:260,y:4,lean:-1},
   {at:13.55,x:65,y:9,lean:1}
 ];
+function bronzeReveal(){
+  if(!active||t>=firstOpening||reducedStorm.matches)return 0;
+  const start=t<stormStrikes[3].at?stormStrikes[0].at:stormStrikes[3].at;
+  const age=t-start;
+  if(age<0||age>=1.25)return 0;
+  return .88*Math.min(1,age/.14)*Math.exp(-2.7*Math.max(0,age-.14));
+}
 function drawOpeningStorm(){
   if(!active||t>=firstOpening)return;
   if(!thunderPlayed&&t>=.82&&t<2&&audioContext?.state==='running'){
@@ -144,6 +151,14 @@ function drawOpeningStorm(){
     try {rollThunder()}catch {}
   }
   ctx.save();
+  const shade=ctx.createLinearGradient(0,0,0,290);
+  shade.addColorStop(0,'rgba(12,13,48,.78)');
+  shade.addColorStop(.44,'rgba(21,31,57,.65)');
+  shade.addColorStop(.73,'rgba(25,35,52,.36)');
+  shade.addColorStop(1,'rgba(25,35,52,0)');
+  const fade=Math.min(1,(firstOpening-t)/3);
+  ctx.globalAlpha=fade*fade*(3-2*fade);
+  ctx.fillStyle=shade;ctx.fillRect(0,0,360,290);
   if(reducedStorm.matches){
     const glow=ctx.createRadialGradient(110,5,0,110,5,82);
     glow.addColorStop(0,'rgba(192,204,232,.18)');glow.addColorStop(1,'rgba(192,204,232,0)');
@@ -151,7 +166,7 @@ function drawOpeningStorm(){
   }else{
     for(const strike of stormStrikes){
       const age=t-strike.at;if(age<0||age>=.85)continue;
-      if(strike===stormStrikes[0]){
+      if(strike===stormStrikes[0]||strike===stormStrikes[3]){
         // Light the cloud bank behind the champion; figures and sights draw afterward.
         const g=giant(), glow=ctx.createRadialGradient(g.x,110,5,g.x,110,94);
         glow.addColorStop(0,'rgba(203,220,255,.58)');glow.addColorStop(1,'rgba(185,207,248,0)');
