@@ -59,6 +59,20 @@ const skyStars=[
   [.34,.18,.68],[.54,.204,.86],[.90,.205,.72],[.68,.244,.82],
   [.52,.126,.98,6.8,1.2],[.80,.216,.94,8.3,3.7],[.42,.237,.92,9.6,.5]
 ];
+const discardedArmor=new Image();
+discardedArmor.src='sauls-discarded-armor.webp';
+function drawDiscardedArmor(bounds){
+  if(!landscape.naturalWidth||!discardedArmor.naturalWidth)return;
+  // Follow the pale foreground shelf through the painting's centered cover crop.
+  const cover=Math.max(bounds.width/landscape.naturalWidth,bounds.height/landscape.naturalHeight);
+  const paintedWidth=landscape.naturalWidth*cover,paintedHeight=landscape.naturalHeight*cover;
+  const width=Math.min(.135*paintedWidth,.14*bounds.width);
+  const height=width*discardedArmor.naturalHeight/discardedArmor.naturalWidth;
+  const left=Math.max(1,(bounds.width-paintedWidth)/2+.012*paintedWidth);
+  const ground=Math.min(bounds.height-2,(bounds.height-paintedHeight)/2+.84*paintedHeight);
+  ctx.drawImage(discardedArmor,left*360/bounds.width,(ground-height)*400/bounds.height,
+    width*360/bounds.width,height*400/bounds.height);
+}
 function drawSkyStars(bounds,now){
   if(!landscape.naturalWidth||!bounds.width||!bounds.height)return;
   const cover=Math.max(bounds.width/landscape.naturalWidth,bounds.height/landscape.naturalHeight);
@@ -361,7 +375,7 @@ function duelView(bounds){
   return {scale,extraHeight:bounds.height/scale-400,x:(bounds.width-360*scale)/2,y:(bounds.height-400*scale)*365/400};
 }
 function frame(now){if($('main').matches('.opening,.ending')){requestAnimationFrame(frame);return}if(active)t=Math.min(60,(now-start)/1000);const left=Math.max(0,60-Math.floor(t));$('#clock').textContent=left===60?'1:00':'0:'+String(left).padStart(2,'0');if(active&&t>=60){end();requestAnimationFrame(frame);return}
-const r=canvas.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),w=Math.round(r.width*d),h=Math.round(r.height*d);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}ctx.setTransform(w/360,0,0,h/400,0,0);scene();drawOpeningStorm();drawSkyStars(r,now);
+const r=canvas.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),w=Math.round(r.width*d),h=Math.round(r.height*d);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}ctx.setTransform(w/360,0,0,h/400,0,0);scene();drawDiscardedArmor(r);drawOpeningStorm();drawSkyStars(r,now);
 const moment=victoryAt===null?null:Math.max(0,(now-victoryAt)/1000);
 const view=duelView(r);
 function setWorld(anchorY){
