@@ -109,6 +109,14 @@ function drawCrowds(moment){
       const idle=quiet?0:Math.sin(Math.min(1,(phase%5)/1.4)*Math.PI)**2;
       let lift=0,lean=idle*(side ? .023 : -.009);
       let shift=0;
+      if(layer && active && !quiet && moment===null){
+        const elapsed=t-(side?1.2:4.6);
+        const gesture=Math.max(0,Math.min(1,elapsed/.55,(2.15-elapsed)/.75));
+        const ease=gesture*gesture*(3-2*gesture);
+        shift=(side?-5:6)*ease;
+        lean+=(side?-.12:.065)*ease;
+        if(!side)lift=2*Math.sin(Math.PI*ease);
+      }
       if(moment!==null){
         const age=Math.max(0,moment-.35-side*.12-layer*.17);
         const ease=quiet?1:Math.min(1,age/.35);
@@ -123,6 +131,13 @@ function drawCrowds(moment){
       }
       ctx.save();
       ctx.translate(x+width/2+shift,y+height-lift);
+      if(layer){
+        // Enlarge around each front figure's boots, then bring them in from the margin.
+        const bootX=side?2:-22;
+        ctx.translate(bootX+(side?-8:9),-9);
+        ctx.scale(1.30,1.30);
+        ctx.translate(-bootX,9);
+      }
       ctx.rotate(lean);
       ctx.globalAlpha=.91;
       ctx.drawImage(crowdArt,layer*640,side*400,640,400,-width/2,-height,width,height);
@@ -134,7 +149,7 @@ async function loadGoliath(){
   const button=$('#go');
   button.disabled=true;
   try {
-    const parts=[[crowdArt,'slope-crowds.webp'],[davidArt,'david-shepherd.png'],[upperDavidArt,'david-upper-arm.png'],[foreDavidArt,'david-forearm.png'],[slingArt,'david-sling.png'],[bodyArt,'champion-torso.png'],[upperArmArt,'goliath-upper-arm.png'],[forearmArt,'goliath-forearm.png'],[spearArt,'champion-spear.png'],[scabbardArt,'champion-scabbard.png'],[throwingArmArt,'champion-throwing-arm.png'],[shieldArt,'goliath-shield.png']];
+    const parts=[[crowdArt,'slope-crowds.webp?v=front-row'],[davidArt,'david-shepherd.png'],[upperDavidArt,'david-upper-arm.png'],[foreDavidArt,'david-forearm.png'],[slingArt,'david-sling.png'],[bodyArt,'champion-torso.png'],[upperArmArt,'goliath-upper-arm.png'],[forearmArt,'goliath-forearm.png'],[spearArt,'champion-spear.png'],[scabbardArt,'champion-scabbard.png'],[throwingArmArt,'champion-throwing-arm.png'],[shieldArt,'goliath-shield.png']];
     await Promise.all(parts.map(async ([image,file])=>{image.src=file;await image.decode()}));
     const mask=document.createElement('canvas');
     mask.width=shieldArt.naturalWidth;mask.height=shieldArt.naturalHeight;
