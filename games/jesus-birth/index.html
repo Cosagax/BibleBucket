@@ -46,7 +46,8 @@
   #end .big{display:none!important;}
   #endBtns{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap;justify-content:center}
   #endBtns.is-hidden{display:none}
-#start{overflow:auto;justify-content:safe center}
+#start{overflow:auto;justify-content:flex-start;gap:0;padding:0}
+#start .intro-controls{display:flex;flex:1 0 auto;flex-direction:column;align-items:center;justify-content:safe center;gap:12px;width:100%;box-sizing:border-box;padding:12px 0}
 </style>
 </head>
 <body>
@@ -61,7 +62,8 @@
   </div>
 
   <div id="start">
-<bb-site-header><a href="/">BibleBucket home</a></bb-site-header>
+    <bb-site-header><a href="/">BibleBucket home</a></bb-site-header>
+    <div class="intro-controls">
     <div class="big">Following His Star</div>
     <div class="small">Tap / click to jump. Survive 60 seconds. Each hit pushes you back! Don&#8217;t lose sight of the Star.</div>
     <a class="backlink" href="../index.html">← All Games</a>
@@ -70,6 +72,7 @@
       <a href="../../mysteries/jesus-birth.html" target="_blank" rel="noopener">
         <button type="button">Read the Story</button>
       </a>
+    </div>
     </div>
   </div>
 

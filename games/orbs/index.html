@@ -44,6 +44,9 @@
   #cinOverlay .center.topRight{left:auto;right:6%;top:calc(32% + env(safe-area-inset-top));transform:translate(0,-50%);text-align:right;width:min(92%,520px);padding-right:max(16px,env(safe-area-inset-right));word-wrap:break-word}
   @media (max-width:520px){#cinOverlay .center.topRight{right:4%;top:calc(30% + env(safe-area-inset-top));width:min(92%,420px)}}
 
+#title{flex-direction:column;align-items:center;justify-content:flex-start;padding:0 0 calc(12px + env(safe-area-inset-bottom))}
+#title>bb-site-header{position:relative;z-index:2}
+#card{flex:none;margin:auto;max-height:none;overflow:visible}
 </style>
 </head>
 <body>
@@ -59,8 +62,8 @@
 
   <!-- Start screen -->
   <div id="title">
+    <bb-site-header><a href="/">BibleBucket home</a></bb-site-header>
     <div id="card">
-<bb-site-header><a href="/">BibleBucket home</a></bb-site-header>
       <h1>Backyard Orbs</h1>
       <p class="tagline">Night watch. Signs in the heavens.</p>
       <p class="intro">A fictional night-watch game inspired by Enoch and the Watchers. Aim with your mouse or finger and hold to shine your beam. Collect blue orbs, avoid red drones, and reach <strong>1500</strong> before dawn.</p>
