@@ -58,6 +58,7 @@
     .tile h3{margin:0}
     .tile p{margin:0;color:var(--muted)}
     .tile .go{margin-top:auto; display:inline-flex; align-items:center; gap:8px; padding:10px 12px; border-radius:12px; border:1px solid #243559}
+    .results-link{color:var(--brand);text-decoration:underline;text-underline-offset:3px}
     .tile .go:hover{transform:translateY(-1px)}
     .tile-action-row{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
     .new-badge{color:var(--green);font-weight:800;letter-spacing:.04em;align-self:flex-end}
@@ -83,11 +84,11 @@
 
     <section class="grid" aria-label="Quick links">
       <!-- Featured research resource -->
-      <a class="tile" href="https://epsteinnetwork.org/" target="_blank" rel="noopener noreferrer">
-        <h3>EpsteinNetwork.org</h3>
-        <p>The Epstein files, indexed in a searchable database. Our AI agents are already reviewing the data—you can review it here, too!</p>
-        <span class="go">Explore the files &nearr;</span>
-      </a>
+      <article class="tile">
+        <h3><a href="https://epsteinnetwork.org/" target="_blank" rel="noopener noreferrer">EpsteinNetwork.org</a></h3>
+        <p>The Epstein files, indexed in a searchable database. Our AI agents are already reviewing the data—you can <a class="results-link" href="mysteries/satan-hiding-in-plain-sight/">review our results here</a>.</p>
+        <a class="go" href="https://epsteinnetwork.org/" target="_blank" rel="noopener noreferrer">Explore the files &nearr;</a>
+      </article>
 
       <!-- Interactive Bible Timeline -->
       <a class="tile" href="timeline/">
