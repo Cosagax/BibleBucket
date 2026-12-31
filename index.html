@@ -38,12 +38,11 @@
     /* Hero */
     .hero{padding:40px 12px 16px}
     .card{background:linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,0)); border:1px solid rgba(255,255,255,.06); border-radius:var(--radius); padding:22px; box-shadow:0 10px 40px rgba(0,0,0,.25)}
-    .hero-card{position:relative;min-height:164px;padding-right:300px}
-    .christmas{position:absolute;right:28px;top:50%;transform:translateY(-50%);text-align:center;font-size:clamp(18px,2.2vw,25px);font-weight:800;letter-spacing:.1px;color:var(--ink)}
-    .christmas-title{white-space:nowrap}
-    .christmas-title .holly{color:#22c55e}
-    .christmas-title .berry{color:#ef4444}
-    .christmas-note{margin-top:7px;color:var(--muted);font-size:13px;font-weight:500;letter-spacing:0}
+    .hero-card{position:relative;min-height:164px;padding-right:375px}
+    .new-year{position:absolute;right:28px;top:50%;transform:translateY(-50%);text-align:center;font-size:clamp(18px,2vw,22px);font-weight:800;letter-spacing:.1px;color:var(--ink)}
+    .new-year-title{color:#9bdcff;white-space:nowrap;text-shadow:0 1px 0 #f1fbff,0 0 14px rgba(92,190,255,.45),0 0 28px rgba(60,145,255,.22)}
+    .new-year-title::before,.new-year-title::after{content:"❄";display:inline-block;color:#d8f4ff;font-size:.65em;vertical-align:middle;margin:0 7px;text-shadow:0 0 10px #75caff}
+    .new-year-note{margin-top:7px;color:var(--muted);font-size:13px;font-weight:500;letter-spacing:0}
     .headline{font-size:clamp(28px,5vw,46px); line-height:1.05; margin:6px 0 10px}
     .sub{color:var(--muted)}
     .cta-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
@@ -54,16 +53,13 @@
     .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
     @media (max-width: 980px){.grid{grid-template-columns:repeat(2,1fr)}}
     @media (max-width: 640px){.grid{grid-template-columns:1fr}.logo{width:80px;height:80px}.title{font-size:clamp(26px,7vw,40px)}}
-    @media (max-width: 700px){.hero-card{padding-right:22px;padding-bottom:82px}.christmas{top:auto;bottom:17px;right:22px;left:22px;transform:none;font-size:18px}.christmas-note{font-size:12px}}
+    @media (max-width: 700px){.hero-card{padding-right:22px;padding-bottom:82px}.new-year{top:auto;bottom:17px;right:22px;left:22px;transform:none;font-size:18px}.new-year-note{font-size:12px}}
     .tile{background:linear-gradient(180deg, var(--card), var(--card2)); border:1px solid var(--line); border-radius:var(--radius); padding:16px; display:flex; flex-direction:column; gap:8px}
     .tile h3{margin:0}
     .tile p{margin:0;color:var(--muted)}
     .tile .go{margin-top:auto; display:inline-flex; align-items:center; gap:8px; padding:10px 12px; border-radius:12px; border:1px solid #243559}
     .tile .go:hover{transform:translateY(-1px)}
     .tile-action-row{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
-    .game-trailer{display:block;width:70px;max-width:100%;aspect-ratio:9/16;object-fit:contain;background:#081326;border:1px solid #243559;border-radius:10px;flex:none}
-    article .tile-action-row .go{margin-top:0;align-self:flex-end}
-    .game-trailer:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
     .new-badge{color:var(--green);font-weight:800;letter-spacing:.04em;align-self:flex-end}
 
     footer{opacity:.85;font-size:13px;padding:28px 12px 50px}
@@ -76,7 +72,7 @@
     <section class="card hero-card">
       <h1 class="headline">Explore the Bible&#39;s mysteries.</h1>
       <p class="sub">Built with Bible Games, Bible Study, and a Prophecy Watch on Current Events.</p>
-      <div class="christmas" aria-label="Merry Christmas 2026 — BibleBucket is coming back to life"><div class="christmas-title"><span class="holly">Merry</span> Christmas <span class="berry">2026</span></div><div class="christmas-note">BibleBucket is coming back to life</div></div>
+      <div class="new-year" aria-label="Happy New Year 2027 — BibleBucket is back!"><div class="new-year-title">Happy New Year 2027</div><div class="new-year-note">BibleBucket is back!</div></div>
       <div class="cta-row">
         <a class="btn" href="timeline/">Explore Bible Timeline</a>
         <a class="btn" href="games/index.html">Explore Games</a>
@@ -86,19 +82,12 @@
     </section>
 
     <section class="grid" aria-label="Quick links">
-      <!-- Wise Man's Journey 2.0 -->
-      <article class="tile">
-        <h3><a href="games/jesus-birth-2/index.html">A Wise Man&#39;s Journey 2.0</a></h3>
-        <p>It&#39;s Christmas and the Christ has been born! Follow His star to find Him. Playtime: ~1 min &mdash; Input: tap/click.</p>
-        <div class="tile-action-row">
-          <a class="go" href="games/jesus-birth-2/index.html">Play &rarr;</a>
-          <video class="game-trailer" autoplay muted loop playsinline controls preload="metadata" poster="games/jesus-birth-2/promo/trailer-poster.jpg" aria-label="Follow His Star — 15-second game trailer with Silent Night">
-            <source src="games/jesus-birth-2/promo/follow-his-star-15s.mp4" type="video/mp4" />
-            <a href="games/jesus-birth-2/promo/follow-his-star-15s.mp4">Watch the game trailer</a>
-          </video>
-          <strong class="new-badge">NEW!</strong>
-        </div>
-      </article>
+      <!-- Featured research resource -->
+      <a class="tile" href="https://epsteinnetwork.org/" target="_blank" rel="noopener noreferrer">
+        <h3>EpsteinNetwork.org</h3>
+        <p>The Epstein files, indexed in a searchable database. Our AI agents are already reviewing the data—you can review it here, too!</p>
+        <span class="go">Explore the files &nearr;</span>
+      </a>
 
       <!-- Interactive Bible Timeline -->
       <a class="tile" href="timeline/">
