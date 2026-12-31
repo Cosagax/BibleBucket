@@ -76,18 +76,6 @@ We are created in God's image. We are loved by Him. Through Jesus Christ, we are
 
 We are loved by the One Satan opposes.
 
-## The Great Copycat
-
-Satan is not particularly original.
-
-God has Christ. Scripture warns of Antichrist.
-
-God has His seal. Revelation describes the mark of the beast.
-
-God performs miracles. Satan uses deceptive signs and wonders.
-
-A counterfeit requires an original. And deception works best when it resembles the truth.
-
 ## The Battle We Cannot See
 
 The Bible tells the story of a faithful man named Job.
