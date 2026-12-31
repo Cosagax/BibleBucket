@@ -104,9 +104,9 @@ An ancient biblical book called Jubilees tells us something remarkable.
 
 After the Flood, unclean spirits were afflicting Noah's descendants. Noah prayed to God, and God ordered the spirits bound.
 
-Their leader, Mastema, asked God to allow ten percent to remain.
+Their leader, Mastema, asked God to allow some of these evil spirits to remain under his authority.
 
-God permitted it.
+**God permitted one tenth to remain.** The other nine tenths were bound.
 
 But notice something important.
 
