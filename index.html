@@ -45,7 +45,8 @@
     .new-year-note{margin-top:7px;color:var(--muted);font-size:13px;font-weight:500;letter-spacing:0}
     .headline{font-size:clamp(28px,5vw,46px); line-height:1.05; margin:6px 0 10px}
     .sub{color:var(--muted)}
-    .cta-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+    .cta-row{display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr;gap:10px;width:100%;max-width:280px;margin-top:14px}
+    .cta-row .btn{display:flex;align-items:center;justify-content:center;min-height:48px;text-align:center}
     .btn{background:var(--brand);color:#000;font-weight:600;padding:10px 18px;border-radius:10px;display:inline-block;transition:all .2s ease}
     .btn:hover{background:var(--accent);transform:translateY(-2px)}
 
@@ -76,10 +77,10 @@
       <div class="new-year" aria-label="Happy New Year 2027 — BibleBucket is back!"><div class="new-year-title">Happy New Year 2027</div><div class="new-year-note">BibleBucket is back!</div></div>
       <div class="cta-row">
         <a class="btn" href="mysteries/index.html"><strong>Explore Mysteries</strong></a>
-        <a class="btn" href="timeline/">Explore Bible Timeline</a>
         <a class="btn" href="games/index.html">Explore Games</a>
-        <a class="btn" href="about.html">What is Bible Bucket</a>
         <a class="btn" href="https://epsteinnetwork.org/" target="_blank" rel="noopener noreferrer">Epstein Network</a>
+        <a class="btn" href="timeline/">Explore Bible Timeline</a>
+        <a class="btn" href="about.html">About Bible Bucket</a>
       </div>
     </section>
 
